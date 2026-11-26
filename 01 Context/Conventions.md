@@ -1,7 +1,7 @@
 ---
 type: context
 created: 2026-08-31
-updated: 2026-11-11 (§Dependencies reconciled to the Gemfile — lucide-rails + kaminari added, kaminari ratified with a footnote; prior: 2026-11-07 (§CSS naming, §Skeleton-first, §Query style, §Build sequence added — migrated from Claude memory; prior: 2026-08-31 Session 39 — created; §Naming, §Comments and the convention rules moved here from [[Agent guide]], verbatim; DRY criteria stated from [[Architecture laws]] law 9 + ADR-013))
+updated: 2026-11-26 (§Method shape gains the no-bang rule, `644c82c`; the DRY card's "as bang methods" line footnoted to match; prior: 2026-11-11 (§Dependencies reconciled to the Gemfile — lucide-rails + kaminari added, kaminari ratified with a footnote; prior: 2026-11-07 (§CSS naming, §Skeleton-first, §Query style, §Build sequence added — migrated from Claude memory; prior: 2026-08-31 Session 39 — created; §Naming, §Comments and the convention rules moved here from [[Agent guide]], verbatim; DRY criteria stated from [[Architecture laws]] law 9 + ADR-013)))
 ---
 # Conventions — the card
 
@@ -63,6 +63,20 @@ explain, it belongs in an ADR or the module note, not inlined.
 Methods always use explicit `def`/`end` — never endless methods (`def foo = expr`), even for
 one-liners. The builder reads code by block shape. *(From the repo's CLAUDE.md.)*
 
+### No bang (`!`) on our own methods *(2026-11-26, builder)*
+Ruby's `!` marks the **dangerous twin** of a safe method. Our door verbs and authorization guards
+have no non-bang counterpart, their names are already imperative, and raise-on-refusal is a
+property of the whole layer — so the bang disambiguated nothing and read as decoration.
+
+Keep `!` only when **either** a genuine non-bang twin exists, **or** the name does not make the
+danger explicit on its own.
+- Dropped codebase-wide in `644c82c`: `JobActions` / `IntakeActions` command verbs and their
+  private helpers, the `require_*` / `Permissions` guards, controller `before_action` symbols.
+- **Kept:** `Permissions.staff!` — a noun name, where the bang is the only signal it raises. The
+  one standing exception.
+- **Untouched:** ActiveRecord's own bangs (`create!`, `update!`, `destroy!`) — those have real
+  non-bang twins, which is exactly the case the rule preserves.
+
 ## Skeleton-first at discussion stage
 At the **early/idea stage** of a design discussion, show code as a bare skeleton — class name +
 method names with empty `def`/`end` bodies — never full implementations. The method names alone
@@ -75,8 +89,11 @@ narrowed 2026-08-14 by [[ADR-013 The door decomposed]])*:
 - A door/action PORO is justified only by **cross-model orchestration plus a mandatory audit
   log** co-occurring (e.g. `JobActions`). "Shared permission rules" no longer qualifies — that
   moved to `Permissions`, checked at the controller boundary.
-- **Single-aggregate commands stay on the model as bang methods.** A `WorkshopActions` layer was
-  considered and rejected (worklog Session 13).
+- **Single-aggregate commands stay on the model.** A `WorkshopActions` layer was
+  considered and rejected (worklog Session 13). *(⚠ 2026-11-26 — this line used to read "as bang
+  methods". The bang was dropped codebase-wide (`644c82c`); see §Method shape. The ruling it
+  carries — single-aggregate commands belong on the model, not in a new action layer — is
+  unchanged.)*
 - Calculations live in the model layer, never controllers or views — [[Architecture laws]] law 9
   holds the full text and footnote trail; this card only states the working rule.
 

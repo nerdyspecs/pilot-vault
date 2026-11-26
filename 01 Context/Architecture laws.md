@@ -1,6 +1,6 @@
 ---
 type: context
-updated: 2026-08-31 (Session 39 — renamed from *Design laws*; prior: 2026-08-14 law #7 restated, law #9 footnoted — ADR-013, the door decomposed)
+updated: 2026-11-26 (law 9 footnoted — a read-shaping query may sit in the controller, `225a6fa`; the law narrows, the inline view data-prep stays owed; prior: 2026-08-31 (Session 39 — renamed from *Design laws*; prior: 2026-08-14 law #7 restated, law #9 footnoted — ADR-013, the door decomposed))
 ---
 # Architecture laws
 
@@ -44,6 +44,17 @@ ADRs record *choices*; these are the *rules* every choice must obey.
    *(2026-08-14, [[ADR-013 The door decomposed]]: "shared permission rules" no longer justifies a
    door — that moved to `Permissions`. What still uniquely justifies one is cross-model
    orchestration plus the mandatory audit log.)*
+   *(⚠ 2026-11-26, builder ruling at build — **a read-shaping query may live in the controller.**
+   The job page's `HISTORY_AXES` constant and its per-kind history query moved from `Job` to
+   `JobsController` (`225a6fa`), the partial taking `axes`/`axis`/`records` as locals. The session
+   building it argued to keep them on the model, citing this law; the builder chose the controller.
+   **Narrows the law, does not reverse it**: what belongs on the model is a *calculation* — a
+   derived value reused across callers and unit-testable alone. Choosing which slice of history a
+   tab displays is request-shaped presentation with exactly one caller, so "a calculation you can't
+   call without a request" does not bite. Business logic, derived values, and anything a second
+   caller would need still belong on the model. **Still outstanding against this law:**
+   `stage_since` and `pending_handoffs` are computed inline in `jobs/show.html.slim` — in a *view*,
+   which the law names explicitly — recorded as owed, not sanctioned.)*
 
 ## Related
 - [[Decisions]] · [[Rejected alternatives]] · [[ADR-004 Multi-tenant foundation]] · [[ADR-005 Acknowledged handoffs in V1]]
