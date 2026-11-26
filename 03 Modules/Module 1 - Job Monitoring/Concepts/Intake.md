@@ -1,7 +1,7 @@
 ---
 type: concept
 module: M1
-updated: 2026-08-19 (Session 35 — has_one :jobsheet built; complaint moved to jobsheets header (no complaint column on Intake); prior: Session 34 — jobsheet association corrected + complaint/inspection split, ADR-015)
+updated: 2026-11-26 (complaint moved BACK onto intakes, `7415af7` — the 2026-08-19 jobsheets-header footnote is superseded; prior: 2026-08-19 (Session 35 — has_one :jobsheet built; complaint moved to jobsheets header (no complaint column on Intake); prior: Session 34 — jobsheet association corrected + complaint/inspection split, ADR-015))
 ---
 # Intake
 One car's visit — split out of the old overloaded `Job` by
@@ -74,6 +74,11 @@ always read off its jobs.
   item, so the ADR's free-text-out-of-a-fixed-form argument holds; only the table changed. It sits
   with the sheet because the walk-around and the complaint are one act, and freeze together. So
   Intake has **no** complaint column. See [[Data model]] §The jobsheet for the full footnote.)*
+  *(⚠ **2026-11-26 — reversed again, back to this note's original reading.** `7415af7` plus
+  migration `20261116161245_move_complaint_to_intakes` moved `complaint` onto **`intakes`**.
+  So Intake **does** carry a complaint column, and the 2026-08-19 footnote above describes a
+  placement that no longer exists. ADR-015's own dated footnote puts it plainly: the decision was
+  always right, the code caught up.)*
 
 ## Timeline — the goal, not yet built
 The same question `Job#timeline` answers for one repair — trace this record's own event

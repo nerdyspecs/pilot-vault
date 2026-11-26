@@ -1,7 +1,7 @@
 ---
 type: concept
 module: M1
-updated: 2026-08-19 (Session 35 — S5.1 built (catalog/migration/models); at build re-snapshot dropped (item_keys/inspection_type attr_readonly) and complaint moved to the jobsheets header — both footnotes narrowing ADR-015; prior: Session 34 — jobsheet storage decided, ADR-015; entity map + freeze rule filled in; prior: jobsheet section rewritten for the fixed/product-defined model — ADR-014; storage structure deferred to design brief)
+updated: 2026-11-26 (complaint moved back onto intakes, `7415af7` — the jobsheets-header placement is superseded; prior: 2026-08-19 (Session 35 — S5.1 built (catalog/migration/models); at build re-snapshot dropped (item_keys/inspection_type attr_readonly) and complaint moved to the jobsheets header — both footnotes narrowing ADR-015; prior: Session 34 — jobsheet storage decided, ADR-015; entity map + freeze rule filled in; prior: jobsheet section rewritten for the fixed/product-defined model — ADR-014; storage structure deferred to design brief))
 ---
 # Data model
 Customers, vehicles, jobs, and who's allowed to touch them.
@@ -110,8 +110,10 @@ filling. Simplified: both `inspection_type` and `item_keys` are `attr_readonly` 
 creation, enforced by Rails (`ReadonlyAttributeError` under `load_defaults 8.0`). A sheet created
 with the wrong type is deleted and recreated. The frozen-question-set decision is unchanged; only
 the escape hatch is gone — it cost the design's one genuinely tricky rule for an edge case. The
-ADR is not edited; this is the dated footnote.)* The header also carries the customer's `complaint`
-(free-form text — see the settled bullet below for why it lives here rather than on Intake).
+ADR is not edited; this is the dated footnote.)* ~~The header also carries the customer's `complaint`
+(free-form text — see the settled bullet below for why it lives here rather than on Intake).~~
+*(⚠ 2026-11-26: the complaint moved to **`intakes`** — `7415af7`. The jobsheet header carries only
+the fixed inspection.)*
 **`JobsheetAnswer`** is the field-level record — one row per answered item, unique
 on `(jobsheet_id, item_key)` — with two value columns rather than one per type: `choice` (string)
 for rating/boolean/enum items, `measurement` (decimal) for numeric ones (tread depth, tyre
@@ -140,8 +142,8 @@ exception — see ADR-015) stamps each row with who actually recorded that findi
 - The field *set* changes only by a product release, never by a workshop; catalog keys are
   permanent (retire, never rename/delete — a meaning change is a new key).
 - S5.4 (owner field-admin UI) is dropped — there is nothing left to administer.
-- **The complaint is not an inspection item**, but it is a jobsheet column. Customer-reported "why
-  are they here" is free-form `complaint` **text on the `jobsheets` header** — never an
+- **The complaint is not an inspection item**, and ~~it is a jobsheet column~~ **it lives on the Intake.**
+  are they here" is free-form `complaint` **text on the Intake** ~~on the `jobsheets` header~~ — never an
   `InspectionItem`, so the fixed catalog stays pure fixed-vocabulary. The jobsheet's answer *rows*
   are the standardized staff inspection only. *(⚠ 2026-08-19 — complaint moved to the jobsheets
   header at build. ADR-015 §Decision put it on **Intake** ("the complaint is not a jobsheet field")
@@ -151,6 +153,11 @@ exception — see ADR-015) stamps each row with who actually recorded that findi
   free-text-vs-fixed-form separation. It sits with the sheet because the walk-around and the
   complaint are one act at intake, and both freeze together when the intake goes terminal. The ADR
   is not edited; this is the dated footnote. Also corrected in [[Intake]] §Associations.)*
+  *(⚠ **2026-11-26 — moved back to `intakes`.** `7415af7` + migration
+  `20261116161245_move_complaint_to_intakes`. The 2026-08-19 "moved to the jobsheets header at
+  build" footnote below describes a placement that no longer exists; ADR-015's original reading —
+  the complaint is per-visit Intake text, never a jobsheet field — is what ships. The jobsheet
+  carries only the fixed inspection.)*
 
 **The freeze rule, answered:** a filled sheet becomes **read-only once its Intake reaches a
 terminal state** (`delivered`/`cancelled`) — [[Architecture laws]] #8 (*a Done job is immutable*)
