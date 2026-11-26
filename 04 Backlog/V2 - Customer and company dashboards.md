@@ -1,7 +1,7 @@
 ---
 type: reference
 created: 2026-07-18
-updated: 2026-08-19 (Session 35 — recovered from an orphaned worktree branch; drift banner added, body left as the faithful Session 23 record; prior: 2026-07-18 added claim-flow token-bridge + QR self-enrollment subsections)
+updated: 2026-11-15 (Session 46 — seam #1 gains the technician-portfolio instance: the same cross-tenant FOR SELECT lens from the staff side, one-query-not-a-loop, entitlement is the open call) · prior: 2026-08-19 (Session 35 — recovered from an orphaned worktree branch; drift banner added, body left as the faithful Session 23 record; prior: 2026-07-18 added claim-flow token-bridge + QR self-enrollment subsections)
 ---
 # V2 — Customer & company dashboards
 > **Designed in discussion 2026-07-18 (Session 23).** Parked for a future v2 development pass —
@@ -139,6 +139,31 @@ end
    watch, and a bug = **cross-tenant data leak**. **Keep v2 read-only** — `FOR SELECT` across tenants
    is tractable; the day a company *writes* across walls it gets much harder. This is the hard 20%;
    budget real design + proof time.
+
+   > **2026-11-15 (Session 46) — the same lens answers the *technician portfolio*, discussed and
+   > re-confirmed v2.** A technician who worked at 3 workshops wanting to see every job he handled is
+   > this exact seam from the *staff* side, keyed on `app.user_id` through the `workshop_staff` bridge.
+   > **The point worth banking:** because we chose RLS, not schema-per-tenant, those rows all live in
+   > one physical table — so this is **one query plus one policy, never an N-tenant loop or a
+   > context-hop.** `workshop_staff` already carries `own_rows` (`user_id = app.user_id`); extend the
+   > same shape down the job graph, e.g.
+   >
+   > ```sql
+   > CREATE POLICY portfolio ON job_technician_transitions FOR SELECT USING (
+   >   workshop_staff_id IN (SELECT id FROM workshop_staff
+   >                         WHERE user_id = NULLIF(current_setting('app.user_id', true), '')::bigint));
+   > ```
+   >
+   > Then `as_user(tech)` (app.user_id set, app.workshop_id unset) returns all workshops' rows in one
+   > SELECT. **Caveats:** a policy's subquery is itself RLS-filtered, so keep the arrows one-way
+   > (transitions → workshop_staff; if extended, jobs → transitions, intakes → jobs — never back up,
+   > no cycle); and it is **`FOR SELECT` only** — writes stay on `tenant_isolation`, so a past employee
+   > can never mutate cross-tenant. **Why it stays v2 is NOT query mechanics — it's entitlement: how
+   > far down the graph.** Stop at the transition/join tables → a safe list of *which* jobs / when /
+   > where, no detail. Extend down to `jobs` + `intakes` → full detail, but that leaks a past
+   > workshop's **customer / plate / complaint** to a former employee. So the clean shape is the same
+   > as the dashboards' — a curated, user-owned projection carrying only portfolio-safe fields, not a
+   > policy opened all the way to raw intakes. Decide the field set at v2 kickoff.
 2. **Cross-workshop identity stitching.** v1 deliberately doesn't link records across workshops (the
    isolation working) — so "which customer rows *are* Acme / *are* me?" has no automatic answer. v2
    builds the reconciliation: a claim flow, or matching on **canonical phone / VIN**. Plus a **second

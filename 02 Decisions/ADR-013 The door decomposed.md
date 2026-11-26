@@ -116,3 +116,12 @@ a silent assumption.
 ## Related
 - [[ADR-012 Intake-Job two-level aggregate]] (extended by this) · [[Architecture laws]] ·
   [[Job]] · [[Intake]] · [[Sprint plan]]
+
+---
+**Footnote 2026-11-14 — §2's `acting_user`-as-`User` resolution revised by
+[[ADR-016 Tenant-local actor params are WorkshopStaff]].** Door verbs no longer receive a `User`
+and resolve it with `Permissions.staff!`; they receive the `WorkshopStaff` directly, resolved at
+the controller gate. §2's **target-validation-stays-on-the-door** rule is explicitly *preserved* —
+`ensure_active_technician!` remains on `assign_technician!`, now checking the staff argument
+directly. The load-bearing invariant (a door verb is reached only from a gated action or another
+door verb) is unchanged and is what makes gate-time resolution safe.

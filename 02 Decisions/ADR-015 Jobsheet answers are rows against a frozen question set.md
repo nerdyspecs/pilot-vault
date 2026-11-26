@@ -208,3 +208,12 @@ footnote — not a silent assumption.
   [[ADR-013 The door decomposed]] (the contrast this ADR draws against — no veto, no door) ·
   [[Inspection jobsheet — design brief]] (the entry point this ADR resolves) · [[Data model]] ·
   [[Architecture laws]] · [[Deferred decisions]] · [[Risk ledger]] · [[Sprint plan]]
+
+---
+**Footnote 2026-11-17 — the `complaint` column had drifted onto `jobsheets`; now realigned to this
+ADR.** This decision placed the customer complaint on **Intake** (free-form per-visit text, not a
+jobsheet field), but the build had put the column on `jobsheets` (CreateIntake wrote
+`intake[jobsheet][complaint]`). Corrected: `complaint` migrated to `intakes`, and
+CreateIntake/UpdateIntake plus the check-in / show / edit views now read it off the Intake; the
+jobsheet carries only the fixed inspection. The decision was always right — the code caught up. (The
+jobsheet's own freeze stays for the answers flow; its complaint-freeze test was removed with the column.)

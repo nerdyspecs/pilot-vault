@@ -105,3 +105,12 @@ re-verification, RLS) is unchanged — this changes *what a person's tie to a wo
 - [[ADR-004 Multi-tenant foundation]] · [[ADR-006 Ownership separate from Employment]] ·
   [[ADR-007 Row-Level Security pulled into Sprint 1]] · [[ADR-009 Account deletion is refusal-first]] ·
   [[Data model]] · [[Event log]] · [[Sprint plan]]
+
+---
+**Footnote 2026-11-14 — the "`acting_user:` params stay" consequence superseded by
+[[ADR-016 Tenant-local actor params are WorkshopStaff]].** §4 (actor/holder *columns* point at
+`WorkshopStaff` via composite FK) stands unchanged — ADR-016 brings the Ruby *parameter* layer
+into line with it. What changes: service/door params now carry `WorkshopStaff`, not the global
+`User`, resolved once at the controller gate from `Current.workshop_staff` rather than re-resolved
+inside each verb. The seam was load-bearing only while the door authorized; ADR-013 had already
+moved that out.
