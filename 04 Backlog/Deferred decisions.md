@@ -1,6 +1,6 @@
 ---
 type: reference
-updated: 2026-11-11 (added "revisit all search queries" — the Vehicles register reuses `Vehicle.search` as-is; prior: 2026-08-31 Session 39 — renamed from *Deferred design*; prior: Session 36 — job↔vehicle customer-match: the recorded two-branch confirm re-scoped as a sub-screen of a three-choice mismatch surface (§1b has four forks), and deferred past intake's first cut; prior: Session 35 — linked the recovered V2 dashboards note; prior: Session 34 — jobsheet per-answer-snapshot re-examined and re-rejected on new grounds; four new jobsheet items added — ADR-015; prior: jobsheet per-answer-snapshot item marked moot — ADR-014; prior: 2026-08-14 B2 amended — request/reply addressing rule, derive-vs-store split)
+updated: 2026-11-26 (crew `lead` flag LANDED — multi-technician crews shipped, the entry closed out; prior: 2026-11-22 (added workshop_id auto-default refactor — a before_validation on tenant models defaulting workshop_id from the association, to drop the explicit workshop_id: at every create!; DRY, not auth); prior: 2026-11-16 (back button should name its destination — UI polish); prior: 2026-11-14 (Ransack considered + declined for the check-in plate lookup; revisit with the faceted register); prior: 2026-11-13 (added "one mechanism for tenant DB access — RLS vs for_current_workshop"); prior: 2026-11-11 (added "revisit all search queries" — the Vehicles register reuses `Vehicle.search` as-is; prior: 2026-08-31 Session 39 — renamed from *Deferred design*; prior: Session 36 — job↔vehicle customer-match: the recorded two-branch confirm re-scoped as a sub-screen of a three-choice mismatch surface (§1b has four forks), and deferred past intake's first cut; prior: Session 35 — linked the recovered V2 dashboards note; prior: Session 34 — jobsheet per-answer-snapshot re-examined and re-rejected on new grounds; four new jobsheet items added — ADR-015; prior: jobsheet per-answer-snapshot item marked moot — ADR-014; prior: 2026-08-14 B2 amended — request/reply addressing rule, derive-vs-store split))
 ---
 # Deferred decisions
 
@@ -158,6 +158,13 @@ Consciously parked — **revisit later**, not dropped. Each is additive (won't r
   only; past stints are event pairs and carry no flag. `default: true` still honestly
   backfills — every membership row that exists at flag-time is a v1 single-technician crew's
   lead. Table renamed from `job_mechanics` in the same restructure.)*
+  *(✅ **LANDED 2026-11-26** — `27fcaf7` added the `lead` column to `job_technicians`, `0d1d213`
+  taught the door multi-member crews, lead changes and removal-to-`unassigned`. Design B held: the
+  flag sits on membership rows, not on the event pairs. One divergence from the plan above —
+  `default: true` was **not** needed as a backfill device, since the column arrived with no
+  production data; a partial unique index enforces one lead per job instead. The companion
+  "free-standing remove is a v2/helpers motion" line below is also overtaken: removal shipped in
+  v1. See [[M1-F1 Status flow and transitions]] for the reversed removal rule.)*
 - **Crew self-join / self-leave (2026-07-16).** The event shape supports it (`joined`/`left`
   events don't care who `created_by` is — the receiver derivation already handles "the party
   who didn't act"), but v1 capability is counter-only: one `ensure_counter!` guard in the
@@ -210,6 +217,14 @@ Consciously parked — **revisit later**, not dropped. Each is additive (won't r
   device-posture decision). When dark mode comes, the dark theme's surfaces derive from the brand
   steel blue (~`#22456B` family) — chosen because the navy app-bar sample read as "dark mode" and
   was liked exactly for that. Keep status colors (gray/blue/red/amber/green) identical in both modes.
+- **`workshop_id` auto-default on tenant models (2026-11-22).** A `before_validation` on tenant
+  models that defaults `workshop_id` from the parent association would let the doors and authoring
+  code drop the explicit `workshop_id:` at every `create!` (the `JobActions` transitions,
+  `job_blockers`, and friends). **DRY, not auth** — authentication stays at the controller and the
+  actor (`created_by` / `acting_staff`) stays an explicit parameter, so the doors remain testable and
+  usable from non-request callers (`CreateJob`, seeds, console). RLS already guarantees the row lands
+  in the right tenant, so this is pure boilerplate reduction, not a safety change. **Trigger:**
+  revisit once the current job / multi-technician flow is complete. See [[ADR-013 The door decomposed]].
 
 ## 2026-07-24
 - **Staff off-boarding — one sign-off path + does `workshop_staff` need its own `ended_at`?** Decide whether to add a single `WorkshopStaff#retire!`-style helper that ends **all** of a person's active roles atomically, so the only way to sign someone off is the one door (today roles are ended one at a time via `WorkshopStaffRolesController#destroy`, so a multi-role staffer can be left half-off-boarded — the "left the company but a role still active" contradiction). Second half of the decision: whether a **company-level `ended_at` on `workshop_staff`** is ever warranted, or whether employment periods stay wholly on the append-only role rows (leaning **no for v1** — access = holding an active role, so "here but roleless" isn't a real state; a single `ended_at` can't survive a rehire; multiple staff rows would revert [[ADR-010 WorkshopStaff supersedes the edge split]] into two nested period tables. Revisit only for owner-lifecycle or v2 tenure/rehire-eligibility). **The sign-off is a tenant-policed write — it MUST set RLS context** (`SET app.workshop_id` inside its transaction, same pattern as `Workshop.create_with_owner!` / `Invitation#accept!`/`#decline!`/`#release!`), or the role-ending updates are denied by `tenant_isolation`.
@@ -281,6 +296,41 @@ Consciously parked — **revisit later**, not dropped. Each is additive (won't r
   an admin database view, or whether that screen wants its own narrower match. **Trigger:** before
   search becomes load-bearing on a report-heavy screen, or when a third caller needs the shared
   phone canonicalization.
+  **⚠ 2026-11-14 — Ransack considered and declined for the check-in plate lookup; revisit with the
+  register.** The check-in quick-find (`vehicles#registration_number_search`) ships as a plain
+  plate-only scope (`registration_number ILIKE`, canonicalized), **not** Ransack. Reasoning:
+  Ransack's value is param-driven *multi-field / multi-operator / sortable* search — a single `cont`
+  predicate doesn't need it, and it can't canonicalize the plate (you'd still hand-roll the
+  space-strip/upcase before handing the term to `_cont`), so this endpoint gets no cleaner while
+  gaining a dependency + `ransackable_attributes` config. Where it *could* earn its keep is the
+  **faceted register** (`vehicles#index` — brand/type facets + column sorting, once those columns
+  exist), which is exactly the "does the register want its own matcher" question in (3) above.
+  Decide **Ransack vs hand-rolled scopes vs pg_trgm as one call** when the faceted register is
+  built — not before. Builder decides the dependency at trigger time.
+
+- **One mechanism for tenant DB access — RLS alone vs RLS + `for_current_workshop`** *(2026-11-13,
+  builder lean)* — tenant isolation is currently enforced **twice**: Postgres RLS (`FORCE ROW LEVEL
+  SECURITY` + the per-request `app.workshop_id` GUC) *and* app-layer `for_current_workshop` scopes
+  on every lookup (`Intake`/`Job`/`Vehicle` `.for_current_workshop.find`, plus the tenancy invariant
+  "scope via `Current.workshop`"). Builder's preference: **one mechanism should own database access**,
+  and RLS is the natural home — it can't be forgotten per-query. Question to settle as one sweep: can
+  the app-layer `for_current_workshop` scoping be dropped in favour of RLS alone, and what is lost.
+  Trade-offs captured so they aren't re-derived: (1) **RLS only protects when the GUC is set** — a
+  console, a background job, or any path that skips `set_current_context` runs unscoped by RLS but
+  still scoped by `for_current_workshop`; (2) **consistency/readability** — every lookup is explicitly
+  scoped today, so "is this tenant-safe?" is answerable at a glance; dropping it for RLS-only makes
+  the DB config the single point of truth; (3) it **contradicts the stated "scope via `Current.workshop`"
+  invariant**, so this is a conscious convention change, not a cleanup. Immediate context:
+  `CreateIntake` resolves the vehicle via `Vehicle.for_current_workshop.find(vehicle_id)` — **kept for
+  now**. **Trigger:** a deliberate tenancy-layer review — e.g. before adding non-request DB entry
+  points (background jobs), or when the double-scoping becomes real friction. See
+  [[Architecture laws]] §Tenancy.
+
+- **Back button should name its destination.** The `page_header` back control is a bare chevron with
+  an aria-label only (intake show → "Board", vehicle show → "Back to customer"), so the destination
+  isn't visible on screen. Make it explicit text — "Back to Board", "Back to vehicles",
+  "Back to <customer>" — so a user always knows where it leads. Small UI change in the `page_header`
+  component + each page's `back_label`. **Trigger:** a navigation/polish pass. (noted 2026-11-16)
 
 ## Related
 - [[M1-F1 Status flow and transitions]] · [[Blocker]] · [[Job]] ·

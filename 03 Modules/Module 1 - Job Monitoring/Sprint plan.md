@@ -2,7 +2,7 @@
 type: plan
 module: M1
 created: 2026-07-04
-updated: 2026-11-19 (Sessions 46–47 — annotations only, nothing ticked: intake show revamp progresses S5A.10; complaint moved to Intake (`7415af7`) footnoted on S5.5, reversing the 2026-08-19 jobsheet-header placement; edit-intake page (`17499525`) + destroy cascade (`acc1452`) recorded as out-of-plan intake work) · prior: 2026-11-11 (Session 45 — S5.5f ticked done: the sidebar vehicles register shipped, `5933ecc`; pagination fork ruled — keep kaminari) · prior: 2026-11-11 (Session 44 — S5.5f ticked partial: customer-side vehicle CRUD built, the sidebar register outstanding; S5.7 partly delivered by the vehicle page; prior: 2026-09-21 (Session 42 — S5A.1/.3/.3a annotated against the unmerged `#12`; S5A.13 dropped, marketing leaves the app; nothing ticked, `#12` is not merged; prior: 2026-09-01 (Session 40 — S5A.9 re-cut against UI rules 8–23; prior: 2026-08-27 (Session 38 — S5A.3a added; S5A.9 first cut built and TBD; S6.1a partly pulled forward; prior: 2026-08-25 Session 36 — Sprint 5A added: the UI phase, ordered by fan-in, per-task detail in [[UI rollout]]; S5.5 narrowed to the two new intake screens; sequence-by-fan-in added to §Conventions)))
+updated: 2026-11-26 (Session 48 — S5A.10 ticked partial: the repair/job page built as five layer-split commits; out-of-plan block added for multi-tech crews, the no-bang convention, and the law-9 narrowing) · prior: 2026-11-19 (Sessions 46–47 — annotations only, nothing ticked: intake show revamp progresses S5A.10; complaint moved to Intake (`7415af7`) footnoted on S5.5, reversing the 2026-08-19 jobsheet-header placement; edit-intake page (`17499525`) + destroy cascade (`acc1452`) recorded as out-of-plan intake work) · prior: 2026-11-11 (Session 45 — S5.5f ticked done: the sidebar vehicles register shipped, `5933ecc`; pagination fork ruled — keep kaminari) · prior: 2026-11-11 (Session 44 — S5.5f ticked partial: customer-side vehicle CRUD built, the sidebar register outstanding; S5.7 partly delivered by the vehicle page; prior: 2026-09-21 (Session 42 — S5A.1/.3/.3a annotated against the unmerged `#12`; S5A.13 dropped, marketing leaves the app; nothing ticked, `#12` is not merged; prior: 2026-09-01 (Session 40 — S5A.9 re-cut against UI rules 8–23; prior: 2026-08-27 (Session 38 — S5A.3a added; S5A.9 first cut built and TBD; S6.1a partly pulled forward; prior: 2026-08-25 Session 36 — Sprint 5A added: the UI phase, ordered by fan-in, per-task detail in [[UI rollout]]; S5.5 narrowed to the two new intake screens; sequence-by-fan-in added to §Conventions)))
 downstream sprints S5/S6/S7 re-pointed; prior: 2026-08-03 Sprint 4.5 inserted before Sprint 5 — Intake/Job aggregate morph, ADR-012; prior: 2026-07-28 Sprint 4 closed + archived → Sprints 0-4 archive; live file now Sprint 5 onward)
 ---
 # Module 1 — Sprint plan (execution)
@@ -247,7 +247,14 @@ sprint and is now sixth: nothing depends on it, and it cannot render until the t
 - [ ] **S5A.9** The board — *first cut 2026-08-27, re-cut against [[UI rules]] 8–23 and **committed
   2026-09-01 `a70aafd`** on `s5a-sass`. Still **TBD** and not ticked: ageing, filters and the law-3
   pass are absent*
-- [ ] **S5A.10** The visit and the repair
+- [~] **S5A.10** The visit and the repair *(⚠ 2026-11-26 — **the repair half is built**, the visit
+  half progressed. The job page shipped as five layer-split commits: routes (`fbcf062`), model
+  readers (`6776941`), the door's multi-tech crew (`0d1d213`), controllers for crew assign/remove/
+  lead plus tabbed history (`225a6fa`), views — crew panel, assign modal, history tabs (`28180ec`).
+  The assign flow reuses the check-in searchable-modal pattern with a **deliberate full page
+  reload** ("get the workflow up first"; turbo_stream later). The intake show revamp (`414af73`)
+  covered the visit side. Not ticked: `stage_since`/`pending_handoffs` are still computed inline in
+  `jobs/show.html.slim` — owed against [[Architecture laws]] law 9.)*
 - [ ] **S5A.11** Customers
 - [ ] **S5A.12** Crew and blocker types
 - [ ] ~~**S5A.13** Home *(marketing page last, droppable)*~~ — **dropped 2026-09-21** (`76fcafe`).
@@ -405,6 +412,23 @@ top-of-file warning: the current app has no working intake-creation UI at all.
 >   permission-gated cleanup. **The destroy controller actions + their interim gate are not yet built.**
 > - Supporting: intake **show revamp** (`414af73`), **mileage** on intake (`a2ccb1d`), **Repair→Job**
 >   copy (`27c2b34`). The show revamp progresses **S5A.10**. Full narrative: [[worklog]] Sessions 46–47.
+
+> [!note] Out-of-plan door + convention work *(2026-11-26, Session 48 — recorded, not planned tasks)*
+> - **Multi-technician crews + `lead`** (`27fcaf7` column, `0d1d213` door) — reverses the recorded
+>   single-technician ruling and the removal rule. Footnoted on
+>   [[M1-F1 Status flow and transitions]], [[Job]], [[Open questions]] and the [[Deferred decisions]]
+>   crew entry, which is now closed out.
+> - **No bang (`!`) on our own methods** (`644c82c`) — a codebase-wide rename of the door verbs and
+>   authorization guards. Recorded in [[Conventions]] §Method shape; the DRY card's "as bang
+>   methods" line footnoted to match.
+> - **A read-shaping query may sit in the controller** (`225a6fa`) — `HISTORY_AXES` and the history
+>   query moved `Job` → `JobsController` at the builder's call. Footnoted as a **narrowing** of
+>   [[Architecture laws]] law 9, not a reversal.
+> - Carried owed, per the session's own list: destroy controller actions + their interim gate;
+>   inline view data-prep; a shared `AuthorsJobs` concern for the `CreateIntake`/`UpdateIntake`
+>   duplication; the unused `Job#timeline` (remove vs keep); `HISTORY_AXES` naming; the
+>   `staff_role_id` → `workshop_staff_id` reconcile; folding the console-created technicians into
+>   `seeds.rb`.
 
 ---
 

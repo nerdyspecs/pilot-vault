@@ -1,7 +1,7 @@
 ---
 type: concept
 module: M1
-updated: 2026-08-14 (re-pointed at the Intake/Job split — ADR-012, ADR-013)
+updated: 2026-11-26 (crew is now multi-technician with a `lead` flag — footnoted, reverses the single-technician v1 line; prior: 2026-08-14 (re-pointed at the Intake/Job split — ADR-012, ADR-013))
 ---
 # Job
 One repair on a visit. No longer the centre of Module 1 by itself — see [[Intake]], the visit
@@ -13,9 +13,13 @@ through its intake, since several repairs on one visit share one car and one bil
 ## A Job always knows
 - **Stage** — where it is in the work (exactly one). See [[Stage model]].
 - **Active blockers** — what's pausing it, if anything (**can be several**). See [[Blocker]].
-- **Crew** — which technician is **responsible** for it (single technician in v1; helpers +
-  `lead` flag deferred). A membership asserts responsibility, not real-time presence.
+- **Crew** — which technicians are **responsible** for it ~~(single technician in v1; helpers +
+  `lead` flag deferred)~~. A membership asserts responsibility, not real-time presence.
   See [[Event log]].
+ *(⚠ 2026-11-26 — **reversed: a job now holds several technicians, one flagged `lead`.** Built
+  `27fcaf7`+`0d1d213`: a `lead` boolean on `job_technicians` with a partial unique index (one lead
+  per job), multi-member crews, and lead promotion. The flag landed under the name this note
+  predicted. See [[M1-F1 Status flow and transitions]] for the removal rule that changed with it.)*
 - **Responsible owner** — who is accountable *right now*. Shifts to the resolver(s) of any active blocker while blocked.
 - **History** — the immutable trail of stage changes, blockers, and crew. See [[Event log]].
 

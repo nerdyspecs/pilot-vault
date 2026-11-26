@@ -3,7 +3,7 @@ id: M1-F1
 type: feature
 module: M1
 status: settled
-updated: 2026-08-14 (read-against note for ADR-012/ADR-013 — the Intake split + door decomposition)
+updated: 2026-11-26 (multi-technician crews + `lead` shipped; the removal rule reversed — the started-job invariant now holds by auto-regression to `unassigned`, not by blocking removal; prior: 2026-08-14 (read-against note for ADR-012/ADR-013 — the Intake split + door decomposition))
 ---
 # M1-F1 — Status flow & role-gated transitions
 
@@ -56,6 +56,9 @@ ownership handoff is **acknowledged** by the receiver ([[ADR-005 Acknowledged ha
   The `primary` boolean column exists from day one but helpers stay dormant.
   *(2026-07-16 correction: the flag is **deferred entirely** — S2.6 ships without the column;
   when helpers arrive it lands as **`lead`**. See Settled 2026-07-16 below + [[Deferred decisions]].)*
+  *(⚠ 2026-11-26: **helpers are no longer dormant** — the `lead` boolean shipped on
+  `job_technicians` (`27fcaf7`), a job holds several technicians, and one lead is enforced by a
+  partial unique index. "Primary-only in v1" is retired.)*
 - **No cancel from `done`.** Done is frozen, not active; its only exit is delivering its
   **intake**. *(⚠ 2026-08-14, ADR-012: `delivered` left Job's enum — a Job's own terminals are
   `done` and `cancelled` only. "Delivered" is the success outcome one level up, on Intake.)*
@@ -89,7 +92,18 @@ ownership handoff is **acknowledged** by the receiver ([[ADR-005 Acknowledged ha
   new engagement/`joined`, one door call). *(2026-07-16 Phase 3 rulings: the swap itself was
   then **dropped for v1** — no crew motion at all on a started job; see Settled 2026-07-16
   (Phase 3) below + [[Deferred decisions]].)* **Invariant: a job that has started work always
-  names ≥1 responsible mechanic.** Sick tech with no replacement → the board keeps showing
+  names ≥1 responsible mechanic.**
+  *(⚠ **2026-11-26 — the invariant holds; the mechanism that enforces it is reversed.** Built
+  `0d1d213`. Removal is now legal on **any** active (non-terminal) job, down to an empty crew —
+  the "never removable once it has touched `in_progress`" rule and the reassignment-swap-only
+  workaround are both gone. What preserves the invariant instead is **auto-regression**: removing
+  the last member sends the stage back to `unassigned`, so a job at a started stage still names
+  ≥1 technician, because emptying its crew un-starts it. A narrowing of the enforcement, not of
+  the guarantee. Two companions: a lead that leaves promotes the earliest-joined remaining member,
+  so a crewed job always names exactly one lead; and `set_lead` swaps the lead **with no event** —
+  the lead is a present-tense attribute of the `JobTechnician` membership, not an append-only
+  handoff. Free-standing removal was filed as a v2/helpers motion in [[Deferred decisions]]; it
+  arrived in v1 with the crew build.)* Sick tech with no replacement → the board keeps showing
   them, truthfully, as the responsible party until a swap. Time-in-stage deliberately does
   not split "worked slowly" from "responsible tech absent" in v1 *(soft note, non-binding:
   a "no-manpower" blocker type is a possible Sprint-3 catalog candidate if the floor demands

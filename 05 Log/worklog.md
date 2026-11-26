@@ -1,6 +1,6 @@
 ---
 type: log
-updated: 2026-11-19 (Sessions 46–47 backfilled — the open visit becomes editable + destroy cascades (Session 47); intake show revamp, complaint moved to Intake, mileage, Repair→Job copy (Session 46)) · prior: 2026-11-11 (Session 45 — the Vehicles sidebar register ships (`5933ecc`); kaminari ruled in, `mobile_device?` dropped, search-queries review backlogged) · prior: 2026-11-11 (Session 44 — customer/vehicle CRUD built nested under customers; the sidebar register was NOT built, so S5.5f is partial; kaminari added without a recorded dependency ruling; suite red on a stale assertion; Claude-memory rules migrated into Conventions/Workflows; prior: 2026-10-11 (Session 43 — #11 re-cut on #12 as three commits composing on existing primitives; three new primitives named by concept not location; buttons ruled at three roles; silent-bad-auto-merge found in auth.html.slim; #13 pending rebase; prior: 2026-09-21 (Session 42 — the pipeline is ruled for Sass; the identity fork collapses to one frame; marketing leaves the app; a topbar is wanted but three sources disagree; prior: 2026-09-18 (Session 41 — Connor's UI PR re-sliced into four; design ownership and skills ruled; pipeline left open; prior: 2026-09-01 (Session 40 — Board re-cut against UI rules 8–23; two card-vs-book forks flagged; prior: 2026-08-31 (Session 39 — vault reorganized for builder navigation: renames, Home, two rule cards, Workflows; prior: Session 38 — one-board fork ruled; content rule; named the Board; screen-decision notes; deeper-layer hard rule; board first cut built, TBD)))))))
+updated: 2026-11-26 (Session 48 — the job page built in five layer-split commits; multi-technician crews with a `lead` reverse the single-tech ruling and the removal rule; no-bang convention applied codebase-wide; law 9 narrowed for a read-shaping controller query) · prior: 2026-11-19 (Sessions 46–47 backfilled — the open visit becomes editable + destroy cascades (Session 47); intake show revamp, complaint moved to Intake, mileage, Repair→Job copy (Session 46)) · prior: 2026-11-11 (Session 45 — the Vehicles sidebar register ships (`5933ecc`); kaminari ruled in, `mobile_device?` dropped, search-queries review backlogged) · prior: 2026-11-11 (Session 44 — customer/vehicle CRUD built nested under customers; the sidebar register was NOT built, so S5.5f is partial; kaminari added without a recorded dependency ruling; suite red on a stale assertion; Claude-memory rules migrated into Conventions/Workflows; prior: 2026-10-11 (Session 43 — #11 re-cut on #12 as three commits composing on existing primitives; three new primitives named by concept not location; buttons ruled at three roles; silent-bad-auto-merge found in auth.html.slim; #13 pending rebase; prior: 2026-09-21 (Session 42 — the pipeline is ruled for Sass; the identity fork collapses to one frame; marketing leaves the app; a topbar is wanted but three sources disagree; prior: 2026-09-18 (Session 41 — Connor's UI PR re-sliced into four; design ownership and skills ruled; pipeline left open; prior: 2026-09-01 (Session 40 — Board re-cut against UI rules 8–23; two card-vs-book forks flagged; prior: 2026-08-31 (Session 39 — vault reorganized for builder navigation: renames, Home, two rule cards, Workflows; prior: Session 38 — one-board fork ruled; content rule; named the Board; screen-decision notes; deeper-layer hard rule; board first cut built, TBD)))))))
 ---
 # Worklog
 Running narrative of discussions, decisions, and progress. **Newest session on top.**
@@ -89,6 +89,81 @@ optional odometer reading stored at open.
 **Seeds (`184dabd`).** Eight customers (private + fleet) with detailed vehicles and mileage; seeded
 visits span open, in-progress multi-job, ready, delivered, blocked, cancelled — real data for the
 board and visit pages.
+
+---
+
+## 2026-11-26 · Session 48 — the job page, multi-technician crews, and the bang comes off
+
+**Summary.** A side session reviewed the uncommitted job-page work bit by bit, applied a
+codebase-wide naming convention, moved one responsibility between layers, and committed the lot
+split by layer. Six commits verified against the tree. Three of them change rules the vault had
+recorded, so the vault work this session is mostly footnotes.
+
+**The job page, built bottom-up by layer.** Routes (`fbcf062`) → model readers (`6776941`) → the
+door (`0d1d213`) → controllers (`225a6fa`) → views (`28180ec`), sitting on `27fcaf7`'s `lead`
+migration. Deliberate note from the session: for a cross-cutting change like this the intermediate
+commits are **not individually green** — the tree is green only at the top. Assigning runs through
+the check-in searchable-modal pattern, with a full page reload chosen on purpose ("get the workflow
+up first"), turbo_stream deferred.
+
+**Multi-technician crews reverse two recorded rulings.** A job now holds several technicians with
+one flagged `lead` — a partial unique index enforcing one per job, and promotion of the
+earliest-joined when a lead leaves. The flag landed on `job_technicians` membership rows under the
+name [[Deferred decisions]] predicted (`lead`, never `primary` — PRIMARY is a reserved SQL keyword),
+so Design B held; the one divergence is that `default: true` wasn't needed as a backfill device,
+there being no production data. Footnoted on [[Open questions]] ("single technician per job, no flag
+at all" — reversed), [[Job]], [[M1-F1 Status flow and transitions]], and the crew entry in
+[[Deferred decisions]], now closed out.
+
+**The removal rule changed shape rather than simply loosening.** The old ruling: once a job had ever
+touched `in_progress`, its last technician was never removable, and the invariant was *a job that has
+started work always names ≥1 responsible mechanic*. Removal is now legal on any active job down to an
+empty crew — and **the invariant still holds, by a different mechanism**: removing the last member
+auto-regresses the stage to `unassigned`, so a job at a started stage still names a technician
+because emptying its crew un-starts it. Recorded as a narrowing of the enforcement, not of the
+guarantee. `set_lead` swaps the lead with **no event** — the lead is a present-tense attribute of the
+membership, not an append-only handoff.
+
+**The bang comes off our own methods** (`644c82c`, codebase-wide). Ruby's `!` marks the dangerous
+twin of a safe method; the door verbs and authorization guards have no non-bang counterpart, their
+names are already imperative, and raise-on-refusal is a property of the whole layer — so the bang
+disambiguated nothing. Kept where it still earns its keep: `Permissions.staff!`, a noun name where
+the bang is the only signal it raises, and ActiveRecord's own `create!`/`update!`/`destroy!`, which
+have real twins. Recorded in [[Conventions]] §Method shape — and the DRY card's own line, which read
+"single-aggregate commands stay on the model **as bang methods**", footnoted so the card no longer
+contradicts the rule beside it.
+
+**Law 9 narrowed, not reversed.** `HISTORY_AXES` and the per-kind history query moved from `Job` to
+`JobsController`. The building session argued to keep them on the model, citing
+[[Architecture laws]] law 9; the builder chose the controller. Footnoted as a narrowing: what the law
+protects is a *calculation* — a derived value with more than one caller, testable without a request.
+Choosing which slice of history a tab shows is request-shaped presentation with exactly one caller.
+What is **not** sanctioned, and is recorded as still owed: `stage_since` and `pending_handoffs`
+computed inline in `jobs/show.html.slim`, which is a view, the case law 9 names outright.
+
+**Naming, settled and unsettled.** `membership` → `job_technician` (named after its model, matching
+the generated path helpers, and freeing `technician:` to mean the person). `current_technicians` →
+`assigned_technicians`, reserving the `current_` prefix for the `Current` family. Left open:
+`HISTORY_AXES` / `axis` — "axes" implies combinable coordinates, while these are discrete
+one-at-a-time views; `kind`/`category`/`facet`/`lens` were weighed and none chosen. Deferred rather
+than guessed.
+
+**Discussed, deliberately unchanged.** The door keeps `acting_staff:` as an explicit parameter
+rather than reading `Current` inside itself — testability, explicit dependencies, and non-request
+callers (`CreateJob`, seeds, console). Reading `Current` in a door would be a *false* guard, since
+nil crashes rather than protects; whether a caller is authenticated is the controller's job.
+`workshop_id` keeps deriving from the parent, RLS already guaranteeing it matches
+`Current.workshop`. That reasoning backs the new [[Deferred decisions]] item: a `before_validation`
+auto-defaulting `workshop_id` from the association, framed as DRY and explicitly **not** auth.
+
+**Carry-back correction.** It reported `main` as 7 ahead of `origin` and unpushed; by the time the
+vault caught up, everything was pushed — app clean, nothing outstanding.
+
+**Also owed, carried not dropped:** the destroy controller actions and their interim gate (the model
+cascade is wired, the controller path isn't), a shared `AuthorsJobs` concern for the
+`CreateIntake`/`UpdateIntake` duplication, the dead `ordered_jobs_params_by_position` re-sort, the
+unused `Job#timeline` (remove on YAGNI vs keep for a combined view), folding the console-created
+technicians into `seeds.rb`, and the `staff_role_id` → `workshop_staff_id` reconcile.
 
 ---
 

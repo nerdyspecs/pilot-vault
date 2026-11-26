@@ -1,7 +1,7 @@
 ---
 type: open-questions
 module: M1
-updated: 2026-08-14 (R5 + blocker taxonomy re-pointed at the Intake/Job split — ADR-012)
+updated: 2026-11-26 (single-vs-multiple assignees reversed — multi-technician crews with a `lead` flag shipped; prior: 2026-08-14 (R5 + blocker taxonomy re-pointed at the Intake/Job split — ADR-012))
 ---
 # Module 1 — Open questions
 Feature-level questions to resolve during feature design. These are **not** architecture
@@ -18,6 +18,12 @@ decisions — they're details of how a feature behaves.
   When helpers arrive the flag lands as **`lead`**
   (not `primary` — naming settled to avoid re-litigation). See [[Deferred decisions]] (crew entry) +
   [[M1-F1 Status flow and transitions]] Settled 2026-07-16.
+  *(⚠ **2026-11-26 — helpers arrived; this answer is reversed.** A job now holds several
+  technicians, one flagged `lead` (`27fcaf7` the column, `0d1d213` the door). The flag landed under
+  the predicted name, on `job_technicians` membership rows, with a partial unique index enforcing
+  one lead per job and automatic promotion of the earliest-joined when a lead leaves. So "single
+  technician per job, no flag at all" described v1 only up to this build. The **removal rule**
+  changed with it — see [[M1-F1 Status flow and transitions]].)*
 - **One active job per vehicle** — ✅ resolved 2026-07-15 ([[Risk ledger]] R5, commit `2c5ca91`),
   **the other way from the old leaning**: active = per-visit — the *original* shipped partial
   unique index was `jobs(vehicle_id) WHERE stage IN (0,1,2)` (registered/assigned/in_progress),
