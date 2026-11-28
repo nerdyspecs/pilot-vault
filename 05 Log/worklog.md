@@ -1,6 +1,6 @@
 ---
 type: log
-updated: 2026-11-26 (Session 48 — the job page built in five layer-split commits; multi-technician crews with a `lead` reverse the single-tech ruling and the removal rule; no-bang convention applied codebase-wide; law 9 narrowed for a read-shaping controller query) · prior: 2026-11-19 (Sessions 46–47 backfilled — the open visit becomes editable + destroy cascades (Session 47); intake show revamp, complaint moved to Intake, mileage, Repair→Job copy (Session 46)) · prior: 2026-11-11 (Session 45 — the Vehicles sidebar register ships (`5933ecc`); kaminari ruled in, `mobile_device?` dropped, search-queries review backlogged) · prior: 2026-11-11 (Session 44 — customer/vehicle CRUD built nested under customers; the sidebar register was NOT built, so S5.5f is partial; kaminari added without a recorded dependency ruling; suite red on a stale assertion; Claude-memory rules migrated into Conventions/Workflows; prior: 2026-10-11 (Session 43 — #11 re-cut on #12 as three commits composing on existing primitives; three new primitives named by concept not location; buttons ruled at three roles; silent-bad-auto-merge found in auth.html.slim; #13 pending rebase; prior: 2026-09-21 (Session 42 — the pipeline is ruled for Sass; the identity fork collapses to one frame; marketing leaves the app; a topbar is wanted but three sources disagree; prior: 2026-09-18 (Session 41 — Connor's UI PR re-sliced into four; design ownership and skills ruled; pipeline left open; prior: 2026-09-01 (Session 40 — Board re-cut against UI rules 8–23; two card-vs-book forks flagged; prior: 2026-08-31 (Session 39 — vault reorganized for builder navigation: renames, Home, two rule cards, Workflows; prior: Session 38 — one-board fork ruled; content rule; named the Board; screen-decision notes; deeper-layer hard rule; board first cut built, TBD)))))))
+updated: 2026-11-28 (Session 49 — the Intakes tab lands as the record surface; `connor/ui` reasoned out file by file and deleted, its two surviving test files declined with revisit triggers) · prior: 2026-11-26 (Session 48 — the job page built in five layer-split commits; multi-technician crews with a `lead` reverse the single-tech ruling and the removal rule; no-bang convention applied codebase-wide; law 9 narrowed for a read-shaping controller query) · prior: 2026-11-19 (Sessions 46–47 backfilled — the open visit becomes editable + destroy cascades (Session 47); intake show revamp, complaint moved to Intake, mileage, Repair→Job copy (Session 46)) · prior: 2026-11-11 (Session 45 — the Vehicles sidebar register ships (`5933ecc`); kaminari ruled in, `mobile_device?` dropped, search-queries review backlogged) · prior: 2026-11-11 (Session 44 — customer/vehicle CRUD built nested under customers; the sidebar register was NOT built, so S5.5f is partial; kaminari added without a recorded dependency ruling; suite red on a stale assertion; Claude-memory rules migrated into Conventions/Workflows; prior: 2026-10-11 (Session 43 — #11 re-cut on #12 as three commits composing on existing primitives; three new primitives named by concept not location; buttons ruled at three roles; silent-bad-auto-merge found in auth.html.slim; #13 pending rebase; prior: 2026-09-21 (Session 42 — the pipeline is ruled for Sass; the identity fork collapses to one frame; marketing leaves the app; a topbar is wanted but three sources disagree; prior: 2026-09-18 (Session 41 — Connor's UI PR re-sliced into four; design ownership and skills ruled; pipeline left open; prior: 2026-09-01 (Session 40 — Board re-cut against UI rules 8–23; two card-vs-book forks flagged; prior: 2026-08-31 (Session 39 — vault reorganized for builder navigation: renames, Home, two rule cards, Workflows; prior: Session 38 — one-board fork ruled; content rule; named the Board; screen-decision notes; deeper-layer hard rule; board first cut built, TBD)))))))
 ---
 # Worklog
 Running narrative of discussions, decisions, and progress. **Newest session on top.**
@@ -89,6 +89,82 @@ optional odometer reading stored at open.
 **Seeds (`184dabd`).** Eight customers (private + fleet) with detailed vehicles and mileage; seeded
 visits span open, in-progress multi-job, ready, delivered, blocked, cancelled — real data for the
 board and visit pages.
+
+---
+
+## 2026-11-28 · Session 49 — the Intakes tab finds its own ground, and `connor/ui` is reasoned out
+
+**Summary.** A chipped session oriented on the "Jobs" tab, found it already stubbed in the nav with
+three dead sub-views, and resolved the tension with the one-board ruling by giving the tab different
+ground entirely. Three commits landed (`f990319`, `ef3830f`, `076242e`), verified against the tree.
+Separately, `connor/ui` — flagged by the coherence check since August — was taken through a
+file-by-file supersession pass and **deleted**.
+
+**The tab is the record surface, not a rival board.** The session's central ruling: the Intakes tab
+is the workshop's **history / record and analysis** surface, scoped to one workshop — the Board stays
+the live glance ("what needs a move now"). That fills ground [[Board]] had already reserved
+("`/intakes` stays free for a real visit history"), so **no contradiction with the one-board ruling
+and no footnote owed** — the viewpoints-are-scopes rule bites on *live* viewpoints, which stay panels
+on the Board. "Active jobs" and "Needs attention" were therefore **dropped from the nav rather than
+built**: both are live reads the Board already owns shop-wide, and duplicating them was the trap.
+The tab demoted from a parent-with-subnav to a **flat link**, which also fixes its active state
+(solid `.app-nav-link` rather than the quiet grey `.app-nav-parent`).
+
+**Grain and home, both confirmed rather than chosen.** One row per intake with a badge per repair —
+car-with-repairs — matching ADR-012, S6.1a, and the existing `intakes/_board_row`. The index sits on
+`IntakesController#index`, which is what [[Board]] reserved `/intakes` for.
+
+**`time_to_deliver` comes off the event log, because there is no column to read.** ADR-012 stores the
+intake's terminal position as a status enum, so "delivered at" is the `open → delivered`
+`IntakeStatusTransition`'s timestamp, not a field. A model method, nil until delivered. Display stays
+fuzzy for now; a precise duration helper was discussed and **deferred to a second consumer**, per the
+extract-before-the-third-caller rule.
+
+**Sprint 6 needs reframing, and the tab has no home in the plan.** The session's finding: Sprint 6
+("Live job list") is now mostly the **Board's** work — the Board already shipped the summary forms of
+S6.1a and S6.2b as panels. The Intakes tab is a **third surface**, neither Sprint 6 (live) nor
+Sprint 8 (shop-wide reporting), and it currently sits in no sprint. Its foundations are **S4.5.10**
+(`Intake#timeline_with_jobs`) and **S5.7** (vehicle history). S6.1 remains stale in its pre-split
+vocabulary; S6.2a was already flagged.
+
+**Acknowledgements — the mechanism is done; what is missing is views.** Recorded so it is not
+reopened: ADR-011 settled acknowledgement as stored visibility, deliberately minimal, no inbox. The
+**per-visit** picture belongs on `intake.show` (rendering `Intake#timeline_with_jobs`, S4.5.10 —
+designed, unbuilt), not a tab. **Historical/aggregate** ack analysis — time-to-acknowledge, dropped
+handoffs — belongs to Sprint 8 and needs its own design pass.
+
+**Bookings surfaced as the next chunk and was deliberately parked, not designed.** Captured because
+the reasoning is worth keeping: a time-sensitive / non-time-sensitive split already exists latently as
+`Job::CATEGORIES` (stored in `title`, no column); maintenance wants appointment slots while repairs are
+unslottable work-in-progress, so **two views, not two calendars**; and the load-bearing insight —
+**one shared manpower pool feeds both**, so offering a maintenance slot must net out repair load. The
+grain would be booking the *arrival* and classifying by job category. A booking is a pre-arrival state
+the model lacks, with two shapes: a `scheduled` status before `open`, or a separate `Booking` that
+becomes an Intake at check-in — **leaning the latter** (a promise is not an event; mirrors ADR-012;
+keeps the busy-vehicle guard and `CreateIntake` clean). An ADR candidate and a builder ruling, plus an
+open question that gates the rest: **what is capacity measured in** — technicians, bays, jobs per
+technician? Due-tracking (puspakom, routine service) would be a **due list the SA works from**, never
+auto-notifications, which ADR-011 already refused.
+
+**`connor/ui` deleted after a file-by-file pass.** Merge-base `c229da7` (2026-08-25); main had moved
+**72 commits**, the branch 13. Eleven files existed there and not on main. Nine were superseded by
+**recorded rulings rather than drift**: the six vendored stylesheets lost the pipeline fork to Sass
+(`aa137ef`); `shell_controller.js` was renamed to `frame_controller.js` (`359fb8b`); `jobs/index` was
+a two-line stub whose whole premise — three `?view=` sub-views — this session abandoned (`076242e`);
+and `records_navigation_test` asserted the exact nav structure that commit removed. The two survivors
+were **reviewed and declined as a decision**, with revisit triggers recorded in
+[[Deferred decisions]] — the reasoning being that neither was a port: the account-pages assertions
+target markup re-cut away (six of eight selectors gone), and the Board's query-count guard depends on
+two helpers main lacks. Named plainly in that entry as what is given up: main holds **no query-count
+guard anywhere**, while the Board is the app's heaviest loader and its deliberate per-car-query
+avoidance is currently protected only by a code comment.
+
+**Carry-back correction, third time running:** it reported the commits as unpushed; they were already
+pushed by the time the vault caught up.
+
+**Also owed, carried not dropped:** the Intakes index is not browser-verified; its mobile card lacks
+the "on going" indicator the desktop row has; a trailing-whitespace line in the index view; and the
+sprint-plan reframe above is recorded here but not yet written into [[Sprint plan]].
 
 ---
 

@@ -1,6 +1,6 @@
 ---
 type: reference
-updated: 2026-11-26 (crew `lead` flag LANDED — multi-technician crews shipped, the entry closed out; prior: 2026-11-22 (added workshop_id auto-default refactor — a before_validation on tenant models defaulting workshop_id from the association, to drop the explicit workshop_id: at every create!; DRY, not auth); prior: 2026-11-16 (back button should name its destination — UI polish); prior: 2026-11-14 (Ransack considered + declined for the check-in plate lookup; revisit with the faceted register); prior: 2026-11-13 (added "one mechanism for tenant DB access — RLS vs for_current_workshop"); prior: 2026-11-11 (added "revisit all search queries" — the Vehicles register reuses `Vehicle.search` as-is; prior: 2026-08-31 Session 39 — renamed from *Deferred design*; prior: Session 36 — job↔vehicle customer-match: the recorded two-branch confirm re-scoped as a sub-screen of a three-choice mismatch surface (§1b has four forks), and deferred past intake's first cut; prior: Session 35 — linked the recovered V2 dashboards note; prior: Session 34 — jobsheet per-answer-snapshot re-examined and re-rejected on new grounds; four new jobsheet items added — ADR-015; prior: jobsheet per-answer-snapshot item marked moot — ADR-014; prior: 2026-08-14 B2 amended — request/reply addressing rule, derive-vs-store split))
+updated: 2026-11-28 (connor/ui's two surviving test files reviewed and declined, with revisit triggers; the branch deleted) · prior: 2026-11-26 (crew `lead` flag LANDED — multi-technician crews shipped, the entry closed out; prior: 2026-11-22 (added workshop_id auto-default refactor — a before_validation on tenant models defaulting workshop_id from the association, to drop the explicit workshop_id: at every create!; DRY, not auth); prior: 2026-11-16 (back button should name its destination — UI polish); prior: 2026-11-14 (Ransack considered + declined for the check-in plate lookup; revisit with the faceted register); prior: 2026-11-13 (added "one mechanism for tenant DB access — RLS vs for_current_workshop"); prior: 2026-11-11 (added "revisit all search queries" — the Vehicles register reuses `Vehicle.search` as-is; prior: 2026-08-31 Session 39 — renamed from *Deferred design*; prior: Session 36 — job↔vehicle customer-match: the recorded two-branch confirm re-scoped as a sub-screen of a three-choice mismatch surface (§1b has four forks), and deferred past intake's first cut; prior: Session 35 — linked the recovered V2 dashboards note; prior: Session 34 — jobsheet per-answer-snapshot re-examined and re-rejected on new grounds; four new jobsheet items added — ADR-015; prior: jobsheet per-answer-snapshot item marked moot — ADR-014; prior: 2026-08-14 B2 amended — request/reply addressing rule, derive-vs-store split))
 ---
 # Deferred decisions
 
@@ -331,6 +331,40 @@ Consciously parked — **revisit later**, not dropped. Each is additive (won't r
   isn't visible on screen. Make it explicit text — "Back to Board", "Back to vehicles",
   "Back to <customer>" — so a user always knows where it leads. Small UI change in the `page_header`
   component + each page's `back_label`. **Trigger:** a navigation/polish pass. (noted 2026-11-16)
+
+- **`connor/ui`'s two surviving test files — reviewed and declined (2026-11-28).** The branch was
+  deleted after a file-by-file supersession pass; these two were the only content on it not already
+  superseded by a recorded ruling, so they are declined **as a decision**, not lost as a side effect.
+  - **What they were.** `test/controllers/account_pages_test.rb` (5 cases — the auth shell signed
+    out, account navigation without a workshop, account settings with no workshop selected, the
+    workshop-switching shell, sign-out) and `test/controllers/workshops_controller_test.rb` (4 cases
+    — the shell rendering without a topbar or floating action button, technician navigation hiding
+    counter and manager actions, the account-menu link, and **a query-count guard asserting the
+    Board's SQL count stays flat from 6 to 18 open vehicles**).
+  - **Why declined rather than lifted.** Neither is a cherry-pick. `account_pages_test` asserts
+    against markup that no longer exists — six of its eight selectors (`.auth-page`,
+    `.auth-heading`, `.auth-form-panel`, `.auth-badge`, `.account-shell`, `.account-sidebar`) were
+    removed when the account/auth screens were re-cut from scratch. The query guard depends on two
+    helpers main does not have (`count_sql_queries`, `create_open_intake!`). Both would be rewrites
+    against the current shell, not ports — and a rewrite is a fresh decision, which is exactly what
+    this entry defers.
+  - **What is genuinely given up.** One property, and it is worth naming: **main holds no
+    query-count guard anywhere**, and the Board is now the app's heaviest loader (open intakes with
+    nested jobs and technicians, plus the ready / waiting / crew-load reads and
+    `pending_acknowledgements_by_job`). Its controller carries a comment explaining the per-car query
+    it deliberately avoids — that avoidance is currently protected by nothing but the comment.
+  - **Revisit when any of these happens** — not on a date:
+    1. **The Board's loading changes shape** — a new panel, a new per-row read, or the eager-load
+       chain in `WorkshopsController#show` is edited. That is the moment the unprotected avoidance
+       can regress silently.
+    2. **A real performance complaint appears** on a board with many open cars. Then the guard is
+       written from the symptom, which is better evidence than this one had.
+    3. **The auth / account shells get re-asserted** — if their markup is ever locked rather than
+       in flux, the account-pages assertions become worth restating against the shell that exists.
+    4. **The builder reopens the subject** of test coverage generally.
+  - Written fresh against main's own helpers when revisited. The deleted branch tip was `da672fa`
+    (recoverable from the reflog for a while); the two files are reachable there if the text is ever
+    wanted as a starting point rather than a specification.
 
 ## Related
 - [[M1-F1 Status flow and transitions]] · [[Blocker]] · [[Job]] ·
