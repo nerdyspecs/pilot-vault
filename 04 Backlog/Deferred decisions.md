@@ -1,6 +1,6 @@
 ---
 type: reference
-updated: 2026-11-28 (connor/ui's two surviving test files reviewed and declined, with revisit triggers; the branch deleted) · prior: 2026-11-26 (crew `lead` flag LANDED — multi-technician crews shipped, the entry closed out; prior: 2026-11-22 (added workshop_id auto-default refactor — a before_validation on tenant models defaulting workshop_id from the association, to drop the explicit workshop_id: at every create!; DRY, not auth); prior: 2026-11-16 (back button should name its destination — UI polish); prior: 2026-11-14 (Ransack considered + declined for the check-in plate lookup; revisit with the faceted register); prior: 2026-11-13 (added "one mechanism for tenant DB access — RLS vs for_current_workshop"); prior: 2026-11-11 (added "revisit all search queries" — the Vehicles register reuses `Vehicle.search` as-is; prior: 2026-08-31 Session 39 — renamed from *Deferred design*; prior: Session 36 — job↔vehicle customer-match: the recorded two-branch confirm re-scoped as a sub-screen of a three-choice mismatch surface (§1b has four forks), and deferred past intake's first cut; prior: Session 35 — linked the recovered V2 dashboards note; prior: Session 34 — jobsheet per-answer-snapshot re-examined and re-rejected on new grounds; four new jobsheet items added — ADR-015; prior: jobsheet per-answer-snapshot item marked moot — ADR-014; prior: 2026-08-14 B2 amended — request/reply addressing rule, derive-vs-store split))
+updated: 2026-11-28 (per-visit acknowledgement view moved here from the sprint plan, pending a design pass) · prior: 2026-11-28 (connor/ui's two surviving test files reviewed and declined, with revisit triggers; the branch deleted) · prior: 2026-11-26 (crew `lead` flag LANDED — multi-technician crews shipped, the entry closed out; prior: 2026-11-22 (added workshop_id auto-default refactor — a before_validation on tenant models defaulting workshop_id from the association, to drop the explicit workshop_id: at every create!; DRY, not auth); prior: 2026-11-16 (back button should name its destination — UI polish); prior: 2026-11-14 (Ransack considered + declined for the check-in plate lookup; revisit with the faceted register); prior: 2026-11-13 (added "one mechanism for tenant DB access — RLS vs for_current_workshop"); prior: 2026-11-11 (added "revisit all search queries" — the Vehicles register reuses `Vehicle.search` as-is; prior: 2026-08-31 Session 39 — renamed from *Deferred design*; prior: Session 36 — job↔vehicle customer-match: the recorded two-branch confirm re-scoped as a sub-screen of a three-choice mismatch surface (§1b has four forks), and deferred past intake's first cut; prior: Session 35 — linked the recovered V2 dashboards note; prior: Session 34 — jobsheet per-answer-snapshot re-examined and re-rejected on new grounds; four new jobsheet items added — ADR-015; prior: jobsheet per-answer-snapshot item marked moot — ADR-014; prior: 2026-08-14 B2 amended — request/reply addressing rule, derive-vs-store split))
 ---
 # Deferred decisions
 
@@ -365,6 +365,25 @@ Consciously parked — **revisit later**, not dropped. Each is additive (won't r
   - Written fresh against main's own helpers when revisited. The deleted branch tip was `da672fa`
     (recoverable from the reflog for a while); the two files are reachable there if the text is ever
     wanted as a starting point rather than a specification.
+
+- **The per-visit acknowledgement picture on `intake.show` (2026-11-28).** Where a reader sees, for
+  one visit, who is waiting on whom — by rendering **`Intake#timeline_with_jobs`**, the batched deep
+  trace designed in **S4.5.10** and still unbuilt. Briefly held a sprint id (S6B.4) and was moved
+  here: it came out of discussion rather than a ruling, and it needs a design pass before it is a
+  task.
+  - **The trap, which is the reason this entry exists at all.** ADR-011's acknowledgement mechanism
+    is **complete and deliberately minimal** — the receiver is stored at write time, visibility is a
+    plain query, and there is **no inbox and no confirm button** by decision. So "acknowledgements
+    are missing" is false in a way that invites real damage: what is absent is a **view**, not
+    plumbing. Do not reopen the model, add a notification channel, or reintroduce an inbox — all
+    three were argued and refused.
+  - **Scope fence.** This is the **per-visit** picture and it belongs on the visit's own page.
+    **Aggregate** acknowledgement analysis — time-to-acknowledge, dropped handoffs, patterns across
+    visits — is **Sprint 8** (reporting and attribution), is role-sensitive, and needs its own design
+    pass. Keep the two apart; collapsing them is how a visit page turns into a dashboard.
+  - **Revisit when** the Intakes record surface gets its design pass (the same pass S6B.5 names), or
+    when S4.5.10 is built for another reason — `timeline_with_jobs` is the dependency, and it has to
+    stay batched, not N+1 per job.
 
 ## Related
 - [[M1-F1 Status flow and transitions]] · [[Blocker]] · [[Job]] ·

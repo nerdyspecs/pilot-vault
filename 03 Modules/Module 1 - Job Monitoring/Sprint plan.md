@@ -2,7 +2,7 @@
 type: plan
 module: M1
 created: 2026-07-04
-updated: 2026-11-28 (Session 49 — Sprint 6 reframed: the Board shipped the summary forms of S6.1a/S6.2b as panels, S6.1 struck as pre-split; new Sprint 6B gives the Intakes record surface a home, first two tasks ticked) · prior: 2026-11-26 (Session 48 — S5A.10 ticked partial: the repair/job page built as five layer-split commits; out-of-plan block added for multi-tech crews, the no-bang convention, and the law-9 narrowing) · prior: 2026-11-19 (Sessions 46–47 — annotations only, nothing ticked: intake show revamp progresses S5A.10; complaint moved to Intake (`7415af7`) footnoted on S5.5, reversing the 2026-08-19 jobsheet-header placement; edit-intake page (`17499525`) + destroy cascade (`acc1452`) recorded as out-of-plan intake work) · prior: 2026-11-11 (Session 45 — S5.5f ticked done: the sidebar vehicles register shipped, `5933ecc`; pagination fork ruled — keep kaminari) · prior: 2026-11-11 (Session 44 — S5.5f ticked partial: customer-side vehicle CRUD built, the sidebar register outstanding; S5.7 partly delivered by the vehicle page; prior: 2026-09-21 (Session 42 — S5A.1/.3/.3a annotated against the unmerged `#12`; S5A.13 dropped, marketing leaves the app; nothing ticked, `#12` is not merged; prior: 2026-09-01 (Session 40 — S5A.9 re-cut against UI rules 8–23; prior: 2026-08-27 (Session 38 — S5A.3a added; S5A.9 first cut built and TBD; S6.1a partly pulled forward; prior: 2026-08-25 Session 36 — Sprint 5A added: the UI phase, ordered by fan-in, per-task detail in [[UI rollout]]; S5.5 narrowed to the two new intake screens; sequence-by-fan-in added to §Conventions)))
+updated: 2026-11-28 (S6B.4 moved to the backlog pending a design pass; id struck, not reused) · prior: 2026-11-28 (Session 49 — Sprint 6 reframed: the Board shipped the summary forms of S6.1a/S6.2b as panels, S6.1 struck as pre-split; new Sprint 6B gives the Intakes record surface a home, first two tasks ticked) · prior: 2026-11-26 (Session 48 — S5A.10 ticked partial: the repair/job page built as five layer-split commits; out-of-plan block added for multi-tech crews, the no-bang convention, and the law-9 narrowing) · prior: 2026-11-19 (Sessions 46–47 — annotations only, nothing ticked: intake show revamp progresses S5A.10; complaint moved to Intake (`7415af7`) footnoted on S5.5, reversing the 2026-08-19 jobsheet-header placement; edit-intake page (`17499525`) + destroy cascade (`acc1452`) recorded as out-of-plan intake work) · prior: 2026-11-11 (Session 45 — S5.5f ticked done: the sidebar vehicles register shipped, `5933ecc`; pagination fork ruled — keep kaminari) · prior: 2026-11-11 (Session 44 — S5.5f ticked partial: customer-side vehicle CRUD built, the sidebar register outstanding; S5.7 partly delivered by the vehicle page; prior: 2026-09-21 (Session 42 — S5A.1/.3/.3a annotated against the unmerged `#12`; S5A.13 dropped, marketing leaves the app; nothing ticked, `#12` is not merged; prior: 2026-09-01 (Session 40 — S5A.9 re-cut against UI rules 8–23; prior: 2026-08-27 (Session 38 — S5A.3a added; S5A.9 first cut built and TBD; S6.1a partly pulled forward; prior: 2026-08-25 Session 36 — Sprint 5A added: the UI phase, ordered by fan-in, per-task detail in [[UI rollout]]; S5.5 narrowed to the two new intake screens; sequence-by-fan-in added to §Conventions)))
 downstream sprints S5/S6/S7 re-pointed; prior: 2026-08-03 Sprint 4.5 inserted before Sprint 5 — Intake/Job aggregate morph, ADR-012; prior: 2026-07-28 Sprint 4 closed + archived → Sprints 0-4 archive; live file now Sprint 5 onward)
 ---
 # Module 1 — Sprint plan (execution)
@@ -564,11 +564,11 @@ does not.
       **deferred to a second consumer**, per extract-before-the-third-caller.
 - [ ] **S6B.3** Finish the first cut: the register is **not browser-verified**, its mobile card lacks
       the "on going" indicator the desktop row carries, and the view has a trailing-whitespace line.
-- [ ] **S6B.4** **The per-visit acknowledgement picture belongs here, on `intake.show`** — render
-      `Intake#timeline_with_jobs` (**S4.5.10**, designed and unbuilt). Recorded so it is not
-      re-litigated: ADR-011's mechanism is **complete and deliberately minimal** (stored visibility,
-      no inbox) — what is missing is *views*, not plumbing, so do not reopen the model. Aggregate ack
-      analysis (time-to-acknowledge, dropped handoffs) is **Sprint 8**, not this surface.
+- [ ] ~~**S6B.4** The per-visit acknowledgement picture on `intake.show`.~~ **Moved to the backlog
+      2026-11-28, pending a design pass** — it was discussion, not a settled decision, and a task id
+      implies more commitment than it had. Reasoning and the trap it carries are kept in
+      [[Deferred decisions]]. Number left struck rather than reused: sprint ids are referenced from
+      commits and carry-backs, and a renumber has rotted one before.
 - [ ] **S6B.5** What else the record owes is **undesigned** — filters, the shape of an "intake
       summary", and what analysis belongs here versus Sprint 8. Needs a design pass before
       decomposition; the tab's first cut deliberately shipped narrow.
