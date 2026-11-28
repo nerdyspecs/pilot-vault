@@ -2,7 +2,7 @@
 type: plan
 module: M1
 created: 2026-07-04
-updated: 2026-11-26 (Session 48 — S5A.10 ticked partial: the repair/job page built as five layer-split commits; out-of-plan block added for multi-tech crews, the no-bang convention, and the law-9 narrowing) · prior: 2026-11-19 (Sessions 46–47 — annotations only, nothing ticked: intake show revamp progresses S5A.10; complaint moved to Intake (`7415af7`) footnoted on S5.5, reversing the 2026-08-19 jobsheet-header placement; edit-intake page (`17499525`) + destroy cascade (`acc1452`) recorded as out-of-plan intake work) · prior: 2026-11-11 (Session 45 — S5.5f ticked done: the sidebar vehicles register shipped, `5933ecc`; pagination fork ruled — keep kaminari) · prior: 2026-11-11 (Session 44 — S5.5f ticked partial: customer-side vehicle CRUD built, the sidebar register outstanding; S5.7 partly delivered by the vehicle page; prior: 2026-09-21 (Session 42 — S5A.1/.3/.3a annotated against the unmerged `#12`; S5A.13 dropped, marketing leaves the app; nothing ticked, `#12` is not merged; prior: 2026-09-01 (Session 40 — S5A.9 re-cut against UI rules 8–23; prior: 2026-08-27 (Session 38 — S5A.3a added; S5A.9 first cut built and TBD; S6.1a partly pulled forward; prior: 2026-08-25 Session 36 — Sprint 5A added: the UI phase, ordered by fan-in, per-task detail in [[UI rollout]]; S5.5 narrowed to the two new intake screens; sequence-by-fan-in added to §Conventions)))
+updated: 2026-11-28 (Session 49 — Sprint 6 reframed: the Board shipped the summary forms of S6.1a/S6.2b as panels, S6.1 struck as pre-split; new Sprint 6B gives the Intakes record surface a home, first two tasks ticked) · prior: 2026-11-26 (Session 48 — S5A.10 ticked partial: the repair/job page built as five layer-split commits; out-of-plan block added for multi-tech crews, the no-bang convention, and the law-9 narrowing) · prior: 2026-11-19 (Sessions 46–47 — annotations only, nothing ticked: intake show revamp progresses S5A.10; complaint moved to Intake (`7415af7`) footnoted on S5.5, reversing the 2026-08-19 jobsheet-header placement; edit-intake page (`17499525`) + destroy cascade (`acc1452`) recorded as out-of-plan intake work) · prior: 2026-11-11 (Session 45 — S5.5f ticked done: the sidebar vehicles register shipped, `5933ecc`; pagination fork ruled — keep kaminari) · prior: 2026-11-11 (Session 44 — S5.5f ticked partial: customer-side vehicle CRUD built, the sidebar register outstanding; S5.7 partly delivered by the vehicle page; prior: 2026-09-21 (Session 42 — S5A.1/.3/.3a annotated against the unmerged `#12`; S5A.13 dropped, marketing leaves the app; nothing ticked, `#12` is not merged; prior: 2026-09-01 (Session 40 — S5A.9 re-cut against UI rules 8–23; prior: 2026-08-27 (Session 38 — S5A.3a added; S5A.9 first cut built and TBD; S6.1a partly pulled forward; prior: 2026-08-25 Session 36 — Sprint 5A added: the UI phase, ordered by fan-in, per-task detail in [[UI rollout]]; S5.5 narrowed to the two new intake screens; sequence-by-fan-in added to §Conventions)))
 downstream sprints S5/S6/S7 re-pointed; prior: 2026-08-03 Sprint 4.5 inserted before Sprint 5 — Intake/Job aggregate morph, ADR-012; prior: 2026-07-28 Sprint 4 closed + archived → Sprints 0-4 archive; live file now Sprint 5 onward)
 ---
 # Module 1 — Sprint plan (execution)
@@ -473,15 +473,37 @@ top-of-file warning: the current app has no working intake-creation UI at all.
 > stale** (a car has no single stage post-ADR-012; it overlaps S6.1a — fold its "sitting time" into
 > S6.1a at build time). Do the aging-clock / two-level-display design pass at pick-up, not now.
 
-- [ ] **S6.1** Jobs index: active jobs for `Current.workshop` (`Job.active` — `unassigned`/
+> [!important] ♻ Reframed *(2026-11-28, Session 49)* — **Sprint 6 is now mostly the Board's work**
+> The Board shipped while this sprint sat deferred, and it shipped the **summary forms of this
+> sprint's own tasks as panels on one page**: "In the shop" (the car-grained active list, S6.1a),
+> "Needs attention" (ready + waiting handoffs), and "Crew load" (the per-technician grouping,
+> S6.2b). That is the one-board ruling working as intended — a viewpoint is a scope on the Board,
+> never a screen of its own.
+>
+> What remains genuinely unbuilt here is the **depth** behind those panels, not the panels:
+> filters (S6.2), the aging highlight (S6.3), the technician phone view (S6.5), ageing colour
+> (S6.7), and the batched `Intake.ready` scope / blocker roll-up S6.1a still names. Decompose
+> against what the Board actually renders now, not against this list as written.
+>
+> **The "jobs index" this sprint opens with is not the Intakes tab.** That tab is a third surface —
+> the workshop's record, not its live glance — and has its own section below.
+
+- [ ] ~~**S6.1** Jobs index: active jobs for `Current.workshop` (`Job.active` — `unassigned`/
       `assigned`/`in_progress`; **`delivered` is no longer a Job stage to exclude**, ADR-012), showing
-      stage, crew, active blockers.
+      stage, crew, active blockers.~~ **Stale 2026-11-28 — written in pre-split vocabulary.** A flat
+      `Job.active` list is the wrong grain: the row is the **car** (S6.1a, ADR-012), which is what the
+      Board's "In the shop" panel already renders. Nothing here is owed as its own screen — what
+      survives of this task is absorbed into S6.1a's remaining query work.
 - [ ] **S6.1a** ⏩ *partially pulled forward 2026-08-27 — the board's row is already the car
       (`intakes/_board_row`), on cost-of-late-change; the batched `Intake.ready` scope and the
       blocker roll-up are still here.* *(re-pointed 2026-08-14, ADR-012 — not in the original plan)*
       **Group the index by Intake**, not a flat job list — the whiteboard's row was always the car, and a car can now have
       several jobs. A **"Done — awaiting delivery"** group for intakes where `ready?` (every job
       terminal, ≥1 done) — the founding-pain surface, now car-level. See [[Intake]].
+      *(⚠ 2026-11-28 — **the panel shipped, the queries did not.** The Board's "In the shop" panel
+      renders the car-grained list, and "Needs attention" carries the ready + waiting groups this
+      task describes. What is still owed is the **batched `Intake.ready` scope** and the two-level
+      **blocker roll-up** — today's panel reads `@ready`/`@waiting` without them. Not ticked.)*
 - [ ] **S6.2** Filters: by stage, by technician (crew), by blocker.
 - [ ] **S6.2a** *(added 2026-07-24, ADR-011)* **Per-job grouping — whiteboard parity**: the car,
       its stage, and how long it has been sitting. The board a workshop already draws, made live.
@@ -491,6 +513,10 @@ top-of-file warning: the current app has no working intake-creation UI at all.
       **symmetry**: the counter is measured identically (an unconfirmed `done` ages exactly like an
       unconfirmed assignment), so this is not a lens aimed at the floor. Stays inside the
       positioning invariant because it aggregates **jobs**, never real-time technician activity.
+      *(⚠ 2026-11-28 — **summary form shipped** as the Board's "Crew load" panel (open jobs per
+      technician, busiest first). The diagnostic depth this task asks for — long-running
+      `in_progress` jobs, last activity — is not built. The positioning invariant above still binds
+      whatever is added. Not ticked.)*
 - [ ] **S6.3** *(Product-gap #2)* aging highlight: flag jobs sitting in a stage beyond N days.
 - [ ] **S6.4** *(optional)* Turbo Streams for near-live updates — a plain refresh is fine first.
 - [ ] **S6.5** PC layout primary; a clean "my jobs" view readable on a technician's phone.
@@ -500,6 +526,52 @@ top-of-file warning: the current app has no working intake-creation UI at all.
       two causes are a blocker and an unclaimed handoff — the chip text says which). **Colour the
       chip, never the row.** One workshop-wide constant, one place. Bands + the overnight-hours wart:
       [[Deferred decisions]].
+
+---
+
+## Sprint 6B · The Intakes record surface *(placement provisional)*
+**Goal:** the workshop's own record of visits — *"what came through, and how long did it take?"*
+**Exit:** a car-grained visit register answering after-the-fact questions the Board deliberately
+does not.
+
+> [!note] Why this is its own section *(2026-11-28, Session 49)*
+> The Intakes tab is a **third surface**, and it had no home in this plan. It is not **Sprint 6**,
+> which is the *live* glance — "what needs a move right now" — and it is not **Sprint 8**, which is
+> shop-wide reporting and attribution needing its own design pass. This is the **record**: one
+> workshop's visit history, scoped to itself, read after the fact.
+>
+> That distinction is what keeps it clear of the one-board ruling. A viewpoint on *live* work is a
+> scope on the Board, never a screen — which is exactly why this tab's nav **dropped** "Active jobs"
+> and "Needs attention" rather than building them: both are live reads the Board already owns
+> shop-wide. The record is different ground, and [[Board]] had already reserved it ("`/intakes`
+> stays free for a real visit history"). **No footnote is owed against the ruling.**
+>
+> ⚠ The section's **number is a placement, not a ruling** — it follows the house pattern of lettered
+> insertions (Sprint 5A) and can be renumbered freely.
+>
+> **Foundations it builds on:** **S4.5.10** (`Intake#timeline_with_jobs`, the batched deep trace —
+> designed, unbuilt) and **S5.7** (vehicle history, partly delivered by the vehicle page).
+
+- [x] **S6B.1** *(2026-11-28, `ef3830f` + `076242e`)* The register — car-grained visit index on
+      `IntakesController#index`, one row per intake with a badge per repair, paginated. The nav tab
+      renamed **Jobs → Intakes** and demoted from a parent-with-subnav to a **flat link**, which also
+      corrects its active state to the solid `.app-nav-link` rather than the quiet
+      `.app-nav-parent`. Grain confirmed against ADR-012, S6.1a, and `intakes/_board_row`.
+- [x] **S6B.2** *(2026-11-28, `f990319`)* **`Intake#time_to_deliver`** — open→delivered duration read
+      off the status log, because ADR-012 stores the terminal position as a status enum and there is
+      **no `delivered_at` column** to read. A model method ([[Architecture laws]] law 9), nil until
+      delivered. Display stays fuzzy (`distance_of_time_in_words`); a precise duration helper was
+      **deferred to a second consumer**, per extract-before-the-third-caller.
+- [ ] **S6B.3** Finish the first cut: the register is **not browser-verified**, its mobile card lacks
+      the "on going" indicator the desktop row carries, and the view has a trailing-whitespace line.
+- [ ] **S6B.4** **The per-visit acknowledgement picture belongs here, on `intake.show`** — render
+      `Intake#timeline_with_jobs` (**S4.5.10**, designed and unbuilt). Recorded so it is not
+      re-litigated: ADR-011's mechanism is **complete and deliberately minimal** (stored visibility,
+      no inbox) — what is missing is *views*, not plumbing, so do not reopen the model. Aggregate ack
+      analysis (time-to-acknowledge, dropped handoffs) is **Sprint 8**, not this surface.
+- [ ] **S6B.5** What else the record owes is **undesigned** — filters, the shape of an "intake
+      summary", and what analysis belongs here versus Sprint 8. Needs a design pass before
+      decomposition; the tab's first cut deliberately shipped narrow.
 
 ---
 
