@@ -1,6 +1,6 @@
 ---
 type: index
-updated: 2026-08-14 (Sessions 26–28 archived)
+updated: 2026-12-02 (Sessions 30–36 archived; prior: 2026-08-14 Sessions 26–28 archived)
 ---
 # Archive
 Closed material that no longer needs reading each session — moved here to keep the live
@@ -26,3 +26,4 @@ docs focused on what's current. Nothing here is deleted or rewritten; it's reloc
 ## Index
 - [[Sprint plan (Sprints 0-4, closed)]] — Sprints 0, 1, 2, 2.5, 3, 4 (setup, tenancy spine, job engine, cold-start intake, blockers, acknowledgement-as-visibility), moved 2026-07-21 (Sprint 3 added 2026-07-24; Sprint 4 added 2026-07-28)
 - [[Worklog (Sessions 1-29)]] — Sessions 1–29 (vault/Rails setup through the tenant-spine collapse (ADR-010), Sprint 3 blockers, Sprint 4 acknowledgement-as-visibility, Sprint 4.5 aggregate design pass), moved 2026-07-21 (Sessions 12–25 added 2026-07-28; Sessions 26–28 added 2026-08-14; Session 29 added 2026-08-17)
+- [[Worklog (Sessions 30-36)]] — Sessions 30–36 (Sprint 4.5 built + the ADR-013 split, the UI-surface map and feature-model naming, the Sprint 5/6 reorientation, the jobsheet reversal/decision/backend (ADR-014, ADR-015), and the whole-app UI design plan with the design system re-locked on Bootstrap), moved 2026-12-02
