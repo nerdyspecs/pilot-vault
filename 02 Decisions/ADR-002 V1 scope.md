@@ -10,6 +10,9 @@ superseded_by:
 
 > **Extended by [[ADR-003 Digitized jobsheet in V1]]** — V1 also includes a configurable jobsheet.
 >
+> **Also extended by [[ADR-017 Parts, quotations and invoices]]** (2026-12-01) — parts list,
+> quotations, and invoices; the legal/tax invoice stays with the accounting system.
+>
 > **Note (2026-07-04):** the stage list below is illustrative — canonical stages live in
 > [[Stage model]] (Registered → Assigned → In-Progress → Done → Delivered, + Cancelled).
 > "Parts → V2" means the **parts-list** specifically; the `parts_advisor` **role** and job
