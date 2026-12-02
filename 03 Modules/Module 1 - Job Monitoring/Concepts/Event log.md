@@ -1,7 +1,7 @@
 ---
 type: concept
 module: M1
-updated: 2026-08-14 (intake event tables added — ADR-012; per-level door — ADR-013)
+updated: 2026-12-02 (crew `lead` flag footnoted on the `JobTechnician` bullet — reverses the "no lead flag in v1" line, matching [[Job]]; prior: 2026-08-14 (intake event tables added — ADR-012; per-level door — ADR-013))
 ---
 # Event log
 The immutable, timestamped history that powers all the time math. **Append-only — never edited.**
@@ -142,6 +142,11 @@ queries flat regardless of job count, the same batching idiom as
   no-`left`-event `.current` subquery). Points at the **stint** (`workshop_employment_id`,
   not `user_id` — the actor/holder split, [[Data model]] §Resolved); actor columns
   (`created_by`/`acknowledged_by`) stay User everywhere — owners act but hold no employment.
+  *(⚠ 2026-12-02 — reverses the "no `lead` flag in v1" clause above: `job_technicians` now
+  carries a `lead` boolean (`DEFAULT false NOT NULL`) with a partial unique index of one lead
+  per job, and the door handles lead promotion — built `27fcaf7` (column) + `0d1d213` (door).
+  The "no ack columns" clause still holds; the holder rename to `workshop_staff_id` is covered
+  by the ADR-010 note below. Matches [[Job]] and [[Data model]], reconciled the same way.)*
 - `JobTechnicianTransition` (self-contained history): `workshop_id, job_id,
   workshop_employment_id, action (joined | left), created_by, created_at, acknowledged_at,
   acknowledged_by` — relates to membership only by the composite key, never an FK, so
