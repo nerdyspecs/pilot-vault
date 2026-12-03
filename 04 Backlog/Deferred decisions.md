@@ -1,6 +1,6 @@
 ---
 type: reference
-updated: 2026-12-02 (added: should Part carry brand/vehicle/variant fitment to constrain search — deferred, must map to how SQL Account stores it) · prior: 2026-11-28 (per-visit acknowledgement view moved here from the sprint plan, pending a design pass) · prior: 2026-11-28 (connor/ui's two surviving test files reviewed and declined, with revisit triggers; the branch deleted) · prior: 2026-11-26 (crew `lead` flag LANDED — multi-technician crews shipped, the entry closed out; prior: 2026-11-22 (added workshop_id auto-default refactor — a before_validation on tenant models defaulting workshop_id from the association, to drop the explicit workshop_id: at every create!; DRY, not auth); prior: 2026-11-16 (back button should name its destination — UI polish); prior: 2026-11-14 (Ransack considered + declined for the check-in plate lookup; revisit with the faceted register); prior: 2026-11-13 (added "one mechanism for tenant DB access — RLS vs for_current_workshop"); prior: 2026-11-11 (added "revisit all search queries" — the Vehicles register reuses `Vehicle.search` as-is; prior: 2026-08-31 Session 39 — renamed from *Deferred design*; prior: Session 36 — job↔vehicle customer-match: the recorded two-branch confirm re-scoped as a sub-screen of a three-choice mismatch surface (§1b has four forks), and deferred past intake's first cut; prior: Session 35 — linked the recovered V2 dashboards note; prior: Session 34 — jobsheet per-answer-snapshot re-examined and re-rejected on new grounds; four new jobsheet items added — ADR-015; prior: jobsheet per-answer-snapshot item marked moot — ADR-014; prior: 2026-08-14 B2 amended — request/reply addressing rule, derive-vs-store split))
+updated: 2026-12-03 (added: multi-UOM on a part deferred — SQL stores UOM as a child table with per-unit prices; Knot keeps one base unit for now) · prior: 2026-12-02 (added: should Part carry brand/vehicle/variant fitment to constrain search — deferred, must map to how SQL Account stores it) · prior: 2026-11-28 (per-visit acknowledgement view moved here from the sprint plan, pending a design pass) · prior: 2026-11-28 (connor/ui's two surviving test files reviewed and declined, with revisit triggers; the branch deleted) · prior: 2026-11-26 (crew `lead` flag LANDED — multi-technician crews shipped, the entry closed out; prior: 2026-11-22 (added workshop_id auto-default refactor — a before_validation on tenant models defaulting workshop_id from the association, to drop the explicit workshop_id: at every create!; DRY, not auth); prior: 2026-11-16 (back button should name its destination — UI polish); prior: 2026-11-14 (Ransack considered + declined for the check-in plate lookup; revisit with the faceted register); prior: 2026-11-13 (added "one mechanism for tenant DB access — RLS vs for_current_workshop"); prior: 2026-11-11 (added "revisit all search queries" — the Vehicles register reuses `Vehicle.search` as-is; prior: 2026-08-31 Session 39 — renamed from *Deferred design*; prior: Session 36 — job↔vehicle customer-match: the recorded two-branch confirm re-scoped as a sub-screen of a three-choice mismatch surface (§1b has four forks), and deferred past intake's first cut; prior: Session 35 — linked the recovered V2 dashboards note; prior: Session 34 — jobsheet per-answer-snapshot re-examined and re-rejected on new grounds; four new jobsheet items added — ADR-015; prior: jobsheet per-answer-snapshot item marked moot — ADR-014; prior: 2026-08-14 B2 amended — request/reply addressing rule, derive-vs-store split))
 ---
 # Deferred decisions
 
@@ -384,6 +384,15 @@ Consciously parked — **revisit later**, not dropped. Each is additive (won't r
   - **Revisit when** the Intakes record surface gets its design pass (the same pass S6B.5 names), or
     when S4.5.10 is built for another reason — `timeline_with_jobs` is the dependency, and it has to
     stay batched, not N+1 per job.
+- **Multi-UOM on a part — per-unit prices and conversions (2026-12-03).** Knot stores one
+  `unit_of_measure` + one `unit_price` per part — the base unit. SQL Account stores a stock item as a
+  master plus a `ST_ITEM_UOM` child table: several units (PCS / CTN…), each with its own price and a
+  conversion rate to the base. Modelling that in Knot is a child table (`part_units` or similar), not
+  a column. Deferred because no production data and the immediate need (quoting) only wants one price;
+  the flat column is a clean projection onto SQL's base-UOM row until then. **Revisit** when a
+  workshop actually buys-by-carton / sells-by-piece, or at Phase-2 accounting sync. Pairs with the
+  fitment entry below — both are "the parts catalog gains structure; check how SQL stores it first".
+
 - **Should a part carry vehicle-fitment dimensions — brand / vehicle brand / variant? (2026-12-02)**
   Today a `Part` is flat (code, description, unit, price); the catalog is a flat searchable list.
   The question: should it also carry **fitment** — the make/model/variant a part applies to — so the
@@ -400,7 +409,7 @@ Consciously parked — **revisit later**, not dropped. Each is additive (won't r
     SQL has no fitment concept, the choice narrows to Knot-local annotations vs not doing it.
   - **Also weigh:** fitment is often many-to-many (one part fits several variants), which is a child
     table, not a column — real modelling weight. And it interacts with the **multi-UOM deferral**
-    below/related (both are "parts catalog gains structure; check SQL first").
+    above (both are "parts catalog gains structure; check SQL first").
   - **Not now — revisit** when the catalog has real use and the SQL mapping is confirmed. See
     [[ADR-017 Parts, quotations and invoices]].
 

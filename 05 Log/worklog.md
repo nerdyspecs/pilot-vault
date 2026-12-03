@@ -1,11 +1,59 @@
 ---
 type: log
-updated: 2026-12-02 (Sessions 30–36 archived → [[Worklog (Sessions 30-36)]]; backfilled 46–47 reordered below 48–49 to restore newest-first) · prior: 2026-12-01 (Session 50 — parts, quotations, invoices: Knot quotes locally, SQL owns the legal invoice (design only, [[ADR-017 Parts, quotations and invoices]])) · prior: 2026-11-28 (Session 49 — the Intakes tab lands as the record surface; `connor/ui` reasoned out file by file and deleted, its two surviving test files declined with revisit triggers) · prior: 2026-11-26 (Session 48 — the job page built in five layer-split commits; multi-technician crews with a `lead` reverse the single-tech ruling and the removal rule; no-bang convention applied codebase-wide; law 9 narrowed for a read-shaping controller query) · prior: 2026-11-19 (Sessions 46–47 backfilled — the open visit becomes editable + destroy cascades (Session 47); intake show revamp, complaint moved to Intake, mileage, Repair→Job copy (Session 46)) · prior: 2026-11-11 (Session 45 — the Vehicles sidebar register ships (`5933ecc`); kaminari ruled in, `mobile_device?` dropped, search-queries review backlogged) · prior: 2026-11-11 (Session 44 — customer/vehicle CRUD built nested under customers; the sidebar register was NOT built, so S5.5f is partial; kaminari added without a recorded dependency ruling; suite red on a stale assertion; Claude-memory rules migrated into Conventions/Workflows; prior: 2026-10-11 (Session 43 — #11 re-cut on #12 as three commits composing on existing primitives; three new primitives named by concept not location; buttons ruled at three roles; silent-bad-auto-merge found in auth.html.slim; #13 pending rebase; prior: 2026-09-21 (Session 42 — the pipeline is ruled for Sass; the identity fork collapses to one frame; marketing leaves the app; a topbar is wanted but three sources disagree; prior: 2026-09-18 (Session 41 — Connor's UI PR re-sliced into four; design ownership and skills ruled; pipeline left open; prior: 2026-09-01 (Session 40 — Board re-cut against UI rules 8–23; two card-vs-book forks flagged; prior: 2026-08-31 (Session 39 — vault reorganized for builder navigation: renames, Home, two rule cards, Workflows; prior: Session 38 — one-board fork ruled; content rule; named the Board; screen-decision notes; deeper-layer hard rule; board first cut built, TBD)))))))
+updated: 2026-12-03 (Session 51 — parts catalog + CRUD, job parts, and the shared activity log built; ADR-017/018 footnoted, multi-UOM deferred) · prior: 2026-12-02 (Sessions 30–36 archived → [[Worklog (Sessions 30-36)]]; backfilled 46–47 reordered below 48–49 to restore newest-first) · prior: 2026-12-01 (Session 50 — parts, quotations, invoices: Knot quotes locally, SQL owns the legal invoice (design only, [[ADR-017 Parts, quotations and invoices]])) · prior: 2026-11-28 (Session 49 — the Intakes tab lands as the record surface; `connor/ui` reasoned out file by file and deleted, its two surviving test files declined with revisit triggers) · prior: 2026-11-26 (Session 48 — the job page built in five layer-split commits; multi-technician crews with a `lead` reverse the single-tech ruling and the removal rule; no-bang convention applied codebase-wide; law 9 narrowed for a read-shaping controller query) · prior: 2026-11-19 (Sessions 46–47 backfilled — the open visit becomes editable + destroy cascades (Session 47); intake show revamp, complaint moved to Intake, mileage, Repair→Job copy (Session 46)) · prior: 2026-11-11 (Session 45 — the Vehicles sidebar register ships (`5933ecc`); kaminari ruled in, `mobile_device?` dropped, search-queries review backlogged) · prior: 2026-11-11 (Session 44 — customer/vehicle CRUD built nested under customers; the sidebar register was NOT built, so S5.5f is partial; kaminari added without a recorded dependency ruling; suite red on a stale assertion; Claude-memory rules migrated into Conventions/Workflows; prior: 2026-10-11 (Session 43 — #11 re-cut on #12 as three commits composing on existing primitives; three new primitives named by concept not location; buttons ruled at three roles; silent-bad-auto-merge found in auth.html.slim; #13 pending rebase; prior: 2026-09-21 (Session 42 — the pipeline is ruled for Sass; the identity fork collapses to one frame; marketing leaves the app; a topbar is wanted but three sources disagree; prior: 2026-09-18 (Session 41 — Connor's UI PR re-sliced into four; design ownership and skills ruled; pipeline left open; prior: 2026-09-01 (Session 40 — Board re-cut against UI rules 8–23; two card-vs-book forks flagged; prior: 2026-08-31 (Session 39 — vault reorganized for builder navigation: renames, Home, two rule cards, Workflows; prior: Session 38 — one-board fork ruled; content rule; named the Board; screen-decision notes; deeper-layer hard rule; board first cut built, TBD)))))))
 ---
 # Worklog
 Running narrative of discussions, decisions, and progress. **Newest session on top.**
 Each session (~one work period) opens with a **summary**, then **topic entries** underneath.
 Settled decisions get formalized as ADRs in [[Decisions]]; this log is the story that links them.
+
+---
+
+## 2026-12-03 · Session 51 — parts, job parts, and the activity log built
+
+**Summary.** Built the ground floor of the parts/quoting work decided in Session 50: the parts
+catalog with CRUD screens, a job-parts line, and a shared activity log — across the main session and
+a `parts-fork`. Several design points were reasoned through with the builder along the way; the
+decisions, not just the code, are what matter below.
+
+**Parts catalog + CRUD** (`00eb8c8` model/migration, `34c7f57` controller/routes/nav/screens).
+`Part` is the workshop's catalog — code (the key), description, unit_of_measure, unit_price,
+`disabled_at` (retire, never delete). Manager-gated, the blocker-catalog shape, a "Parts" nav entry
+above Blocker types. Index mirrors the customers/vehicles register (status filter + `Part.search`
+over code/description + kaminari). **No show, no destroy** — rows link to edit; a used part is
+disabled, not deleted. Seeded ~100 realistic parts into the dev workshop via console (not seeds.rb).
+
+**unit_of_measure checked against SQL Account before committing to it.** SQL stores a stock item as
+a master + `ST_ITEM_UOM` child (several units, each with its own price + a conversion rate). Knot's
+flat `unit_of_measure`/`unit_price` is a deliberate **projection onto the base unit**; full multi-UOM
+deferred ([[Deferred decisions]], footnote on [[ADR-017 Parts, quotations and invoices]]).
+
+**Job parts** (`00eb8c8` model, `432e5df` UI). A part on one repair — an **editable line**, not a
+frozen document. Price/qty/unit are the line's own columns, seeded from the catalog through the add
+form, then freely edited; the catalog is a lookup, not a live read. Reasoned and **rejected** the
+"frozen snapshot" (attr_readonly + callback) the earlier sketch had: that's for issued documents
+(the future quotation/invoice line), not a working parts list. Storing the value on the line already
+prevents catalog-price drift; locking it would only forbid the edits the UI exists for.
+
+**The shared activity log** (`b59ce48` mechanism, `cafe4ab` parts wiring) — see
+[[ADR-018 Activities are a shared polymorphic log]] and its 2026-12-03 footnote for the four points
+that changed at build. In brief: one polymorphic `activities` table (trackable + `event_type` +
+`changeset` jsonb + actor on the composite FK); models opt in via `HasActivities`; **logging is an
+explicit `log_activity` call at the action site, never a callback** — the builder's call, so every
+log site is visible and the event_type/changeset are chosen there. Column named `changeset` (not the
+reserved `changes`); actor required (request-only).
+
+**Creation moved off the log onto the record.** `part.created` was dropped as redundant — the only
+thing it carried that `created_at` didn't was *who*, so Part gained a `created_by` (composite-FK
+actor, nullable for seed/imported parts). `created_at` = when, `created_by` = who, and the log is for
+changes only.
+
+**Lineage note.** This arc landed across the main session and `parts-fork`; the activity commits
+(`b59ce48`, `cafe4ab`) are on the fork's tree and **unpushed** at writing — don't duplicate them from
+main before they're pushed and pulled.
+
+**Recorded, not planned.** None of this was a numbered task (Session 50 was a decision, design-only),
+so it's logged as an out-of-plan block in [[Sprint plan]] rather than ticked.
 
 ---
 

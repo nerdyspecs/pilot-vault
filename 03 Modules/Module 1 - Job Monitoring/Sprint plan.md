@@ -2,7 +2,7 @@
 type: plan
 module: M1
 created: 2026-07-04
-updated: 2026-11-28 (S6B.4 moved to the backlog pending a design pass; id struck, not reused) · prior: 2026-11-28 (Session 49 — Sprint 6 reframed: the Board shipped the summary forms of S6.1a/S6.2b as panels, S6.1 struck as pre-split; new Sprint 6B gives the Intakes record surface a home, first two tasks ticked) · prior: 2026-11-26 (Session 48 — S5A.10 ticked partial: the repair/job page built as five layer-split commits; out-of-plan block added for multi-tech crews, the no-bang convention, and the law-9 narrowing) · prior: 2026-11-19 (Sessions 46–47 — annotations only, nothing ticked: intake show revamp progresses S5A.10; complaint moved to Intake (`7415af7`) footnoted on S5.5, reversing the 2026-08-19 jobsheet-header placement; edit-intake page (`17499525`) + destroy cascade (`acc1452`) recorded as out-of-plan intake work) · prior: 2026-11-11 (Session 45 — S5.5f ticked done: the sidebar vehicles register shipped, `5933ecc`; pagination fork ruled — keep kaminari) · prior: 2026-11-11 (Session 44 — S5.5f ticked partial: customer-side vehicle CRUD built, the sidebar register outstanding; S5.7 partly delivered by the vehicle page; prior: 2026-09-21 (Session 42 — S5A.1/.3/.3a annotated against the unmerged `#12`; S5A.13 dropped, marketing leaves the app; nothing ticked, `#12` is not merged; prior: 2026-09-01 (Session 40 — S5A.9 re-cut against UI rules 8–23; prior: 2026-08-27 (Session 38 — S5A.3a added; S5A.9 first cut built and TBD; S6.1a partly pulled forward; prior: 2026-08-25 Session 36 — Sprint 5A added: the UI phase, ordered by fan-in, per-task detail in [[UI rollout]]; S5.5 narrowed to the two new intake screens; sequence-by-fan-in added to §Conventions)))
+updated: 2026-12-03 (Session 51 — out-of-plan block: parts catalog + CRUD, job parts, the activity log, Part.created_by) · prior: 2026-11-28 (S6B.4 moved to the backlog pending a design pass; id struck, not reused) · prior: 2026-11-28 (Session 49 — Sprint 6 reframed: the Board shipped the summary forms of S6.1a/S6.2b as panels, S6.1 struck as pre-split; new Sprint 6B gives the Intakes record surface a home, first two tasks ticked) · prior: 2026-11-26 (Session 48 — S5A.10 ticked partial: the repair/job page built as five layer-split commits; out-of-plan block added for multi-tech crews, the no-bang convention, and the law-9 narrowing) · prior: 2026-11-19 (Sessions 46–47 — annotations only, nothing ticked: intake show revamp progresses S5A.10; complaint moved to Intake (`7415af7`) footnoted on S5.5, reversing the 2026-08-19 jobsheet-header placement; edit-intake page (`17499525`) + destroy cascade (`acc1452`) recorded as out-of-plan intake work) · prior: 2026-11-11 (Session 45 — S5.5f ticked done: the sidebar vehicles register shipped, `5933ecc`; pagination fork ruled — keep kaminari) · prior: 2026-11-11 (Session 44 — S5.5f ticked partial: customer-side vehicle CRUD built, the sidebar register outstanding; S5.7 partly delivered by the vehicle page; prior: 2026-09-21 (Session 42 — S5A.1/.3/.3a annotated against the unmerged `#12`; S5A.13 dropped, marketing leaves the app; nothing ticked, `#12` is not merged; prior: 2026-09-01 (Session 40 — S5A.9 re-cut against UI rules 8–23; prior: 2026-08-27 (Session 38 — S5A.3a added; S5A.9 first cut built and TBD; S6.1a partly pulled forward; prior: 2026-08-25 Session 36 — Sprint 5A added: the UI phase, ordered by fan-in, per-task detail in [[UI rollout]]; S5.5 narrowed to the two new intake screens; sequence-by-fan-in added to §Conventions)))
 downstream sprints S5/S6/S7 re-pointed; prior: 2026-08-03 Sprint 4.5 inserted before Sprint 5 — Intake/Job aggregate morph, ADR-012; prior: 2026-07-28 Sprint 4 closed + archived → Sprints 0-4 archive; live file now Sprint 5 onward)
 ---
 # Module 1 — Sprint plan (execution)
@@ -429,6 +429,20 @@ top-of-file warning: the current app has no working intake-creation UI at all.
 >   duplication; the unused `Job#timeline` (remove vs keep); `HISTORY_AXES` naming; the
 >   `staff_role_id` → `workshop_staff_id` reconcile; folding the console-created technicians into
 >   `seeds.rb`.
+
+> [!note] Out-of-plan parts & activity build *(2026-12-01/03, Session 51 — recorded, not planned tasks)*
+> The groundwork for the parts/quoting pivot ([[ADR-017 Parts, quotations and invoices]]) landed as a
+> build, though Session 50 was a decision only — so it has no task number.
+> - **Parts catalog + CRUD** (`00eb8c8` model/migration, `34c7f57` screens) — manager-gated catalog,
+>   `Part.search`, status filter, kaminari; no show/destroy (disable, never delete). `unit_of_measure`
+>   maps to SQL's base unit; multi-UOM deferred ([[Deferred decisions]]).
+> - **Job parts** (`00eb8c8` model, `432e5df` UI) — an editable line on a repair; price seeded from the
+>   catalog, then free to edit (not a frozen snapshot — that's the future quote/invoice line).
+> - **Activity log** (`b59ce48` mechanism, `cafe4ab` parts wiring) — the shared polymorphic log,
+>   [[ADR-018 Activities are a shared polymorphic log]]; explicit `log_activity`, no callback.
+> - **`Part.created_by`** (`cafe4ab`) — who added a part; replaces a `part.created` log row.
+> ⚠ The activity commits are on the `parts-fork` tree, **unpushed** at writing. Full narrative:
+> [[worklog]] Session 51.
 
 ---
 

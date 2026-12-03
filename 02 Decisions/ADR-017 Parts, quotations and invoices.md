@@ -75,6 +75,16 @@ import only, no dedicated integration until there is demand.
 - **Sequencing open:** the V1 core loop (owner status page, ETA, live board) is not shipped.
   This does not jump that queue unless decided separately.
 
+> [!note] Footnote 2026-12-03 — unit of measure maps to SQL's base unit; multi-UOM deferred
+> The parts model built under this ADR carries a `unit_of_measure` string and one `unit_price`.
+> Checked against SQL Account before settling: SQL stores a stock item as a **master + a UOM child
+> table** (`ST_ITEM_UOM`) — several UOMs per item, each with its own price and a conversion rate to a
+> base unit (PCS / CTN etc.). So Knot's flat `unit_of_measure` + `unit_price` is a deliberate
+> **projection onto the base UOM** (`ISBASE`): a faithful, lossy mirror that Phase-2 sync maps cleanly
+> by reading the base row. **Full multi-UOM (per-unit prices, conversions) is deferred** — see
+> [[Deferred decisions]]. Also built: `created_by` on a part (who added it) and a parts-used line on a
+> job (`job_parts`, editable, price seeded from the catalog at add-time).
+
 ## Related
 - [[ADR-002 V1 scope]] · [[Data model]] · [[Intake flow]] ·
   [[ADR-014 Jobsheet is a fixed product-defined inspection]] · [[Product gaps]]
