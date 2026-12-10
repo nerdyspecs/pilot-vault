@@ -1,6 +1,6 @@
 ---
 type: reference
-updated: 2026-12-03 (added: multi-UOM on a part deferred — SQL stores UOM as a child table with per-unit prices; Knot keeps one base unit for now) · prior: 2026-12-02 (added: should Part carry brand/vehicle/variant fitment to constrain search — deferred, must map to how SQL Account stores it) · prior: 2026-11-28 (per-visit acknowledgement view moved here from the sprint plan, pending a design pass) · prior: 2026-11-28 (connor/ui's two surviving test files reviewed and declined, with revisit triggers; the branch deleted) · prior: 2026-11-26 (crew `lead` flag LANDED — multi-technician crews shipped, the entry closed out; prior: 2026-11-22 (added workshop_id auto-default refactor — a before_validation on tenant models defaulting workshop_id from the association, to drop the explicit workshop_id: at every create!; DRY, not auth); prior: 2026-11-16 (back button should name its destination — UI polish); prior: 2026-11-14 (Ransack considered + declined for the check-in plate lookup; revisit with the faceted register); prior: 2026-11-13 (added "one mechanism for tenant DB access — RLS vs for_current_workshop"); prior: 2026-11-11 (added "revisit all search queries" — the Vehicles register reuses `Vehicle.search` as-is; prior: 2026-08-31 Session 39 — renamed from *Deferred design*; prior: Session 36 — job↔vehicle customer-match: the recorded two-branch confirm re-scoped as a sub-screen of a three-choice mismatch surface (§1b has four forks), and deferred past intake's first cut; prior: Session 35 — linked the recovered V2 dashboards note; prior: Session 34 — jobsheet per-answer-snapshot re-examined and re-rejected on new grounds; four new jobsheet items added — ADR-015; prior: jobsheet per-answer-snapshot item marked moot — ADR-014; prior: 2026-08-14 B2 amended — request/reply addressing rule, derive-vs-store split))
+updated: 2026-12-11 (multiple inspection types CLOSED — ADR-019 ships several per visit; readings-as-numbers added, given up with a trigger; photos re-anchored to InspectionLine; the answer-edit log now has a mechanism) · prior: 2026-12-03 (added: multi-UOM on a part deferred — SQL stores UOM as a child table with per-unit prices; Knot keeps one base unit for now) · prior: 2026-12-02 (added: should Part carry brand/vehicle/variant fitment to constrain search — deferred, must map to how SQL Account stores it) · prior: 2026-11-28 (per-visit acknowledgement view moved here from the sprint plan, pending a design pass) · prior: 2026-11-28 (connor/ui's two surviving test files reviewed and declined, with revisit triggers; the branch deleted) · prior: 2026-11-26 (crew `lead` flag LANDED — multi-technician crews shipped, the entry closed out; prior: 2026-11-22 (added workshop_id auto-default refactor — a before_validation on tenant models defaulting workshop_id from the association, to drop the explicit workshop_id: at every create!; DRY, not auth); prior: 2026-11-16 (back button should name its destination — UI polish); prior: 2026-11-14 (Ransack considered + declined for the check-in plate lookup; revisit with the faceted register); prior: 2026-11-13 (added "one mechanism for tenant DB access — RLS vs for_current_workshop"); prior: 2026-11-11 (added "revisit all search queries" — the Vehicles register reuses `Vehicle.search` as-is; prior: 2026-08-31 Session 39 — renamed from *Deferred design*; prior: Session 36 — job↔vehicle customer-match: the recorded two-branch confirm re-scoped as a sub-screen of a three-choice mismatch surface (§1b has four forks), and deferred past intake's first cut; prior: Session 35 — linked the recovered V2 dashboards note; prior: Session 34 — jobsheet per-answer-snapshot re-examined and re-rejected on new grounds; four new jobsheet items added — ADR-015; prior: jobsheet per-answer-snapshot item marked moot — ADR-014; prior: 2026-08-14 B2 amended — request/reply addressing rule, derive-vs-store split))
 ---
 # Deferred decisions
 
@@ -24,31 +24,41 @@ Consciously parked — **revisit later**, not dropped. Each is additive (won't r
   priced. [[ADR-015 Jobsheet answers are rows against a frozen question set]] gets the same
   fidelity for one array column (`item_keys`, frozen per jobsheet) plus an append-only catalog —
   git already preserves label history for free.
-- **Jobsheet photos** *(design-for, not built —
-  [[ADR-015 Jobsheet answers are rows against a frozen question set]])* — Active Storage,
-  `has_many_attached :photos` on `JobsheetAnswer`, so a
+- **Inspection photos** *(design-for, not built — [[ADR-015 Jobsheet answers are rows against a frozen question set]];
+  the anchor is now `InspectionLine`, [[ADR-019 Inspection lines carry their own question]])* —
+  Active Storage, `has_many_attached :photos` on the line, so a
   photo anchors to the specific finding ("rear bumper → attention") rather than the whole sheet or
   the whole visit. Deferred because attachments are their own topic; the model is shaped to not
   preclude it — the payoff (a per-item photo organizer, not a binder pile) only exists because
   answers are real rows to attach to. **Trigger:** when photo evidence at collection/delivery
   becomes a real ask — see [[Product gaps]] #7.
-- **Jobsheet answer edit activity log** — who changed which field, from what value to what, at
-  when. Deferred: answers are mutable by design (a later inspector may correct an earlier one),
+- **Inspection line edit activity log** — who changed which question, from what value to what, at
+  when. *(2026-12-11: [[ADR-018 Activities are a shared polymorphic log]] now exists and is the
+  obvious mechanism — this is wiring, not a design problem, the day it is wanted.)* Deferred: answers are mutable by design (a later inspector may correct an earlier one),
   and v1 doesn't yet need the trail. **Not free to defer indefinitely** — unlike most entries
   here, an unlogged edit is unrecoverable after the fact; there's no migration that reconstructs
   "what did this used to say." Decide before it's needed if a dispute/audit case makes "who
   changed the tread reading" matter.
-- **Multiple inspection types** (PDI, lorry, passenger-car variants) —
-  [[ADR-015 Jobsheet answers are rows against a frozen question set]] builds the *mechanism* now
-  (per-template Ruby files +
-  `inspection_type` on the jobsheet header) but ships only `car_routine`'s content. Adding a
-  second template is a new file + seed, no migration. **Trigger:** an actual PDI or lorry-service
-  workshop customer.
+- ~~**Multiple inspection types** (PDI, lorry, passenger-car variants) — mechanism built, content
+  later.~~ **Closed 2026-12-11** — [[ADR-019 Inspection lines carry their own question]] makes a
+  visit carry several inspections, unique per type, and a third routine is one file plus one entry
+  in `Inspection::TYPES`. `car_routine` and `lorry_routine` ship. PUSPAKOM and PDI are *ordered*
+  inspections (someone asked, someone is billed) and point at the job that ordered them; the
+  arrival routine leaves `job_id` empty. Content is all that's outstanding, and that is authoring,
+  not a decision.
 - **Exterior damage diagram** — a base vehicle image, dot-annotated for cracks/nicks, with an
   optional photo per mark. Carried forward from [[Inspection jobsheet — design brief]] §5,
   untouched by ADR-015 — still its own design pass (a coordinate/annotation model plus
   attachments, not a per-item rating). **Trigger:** the storage/build work above lands and a
   concrete workshop asks for it.
+- **Inspection readings as numbers** *(given up 2026-12-11,
+  [[ADR-019 Inspection lines carry their own question]])* — tread depth, tyre pressure, battery
+  voltage and pad thickness were a `measurement` decimal column; one scale (`ok`/`attention`/`na`)
+  replaced it and a reading now goes in the line's free-text note, units in the label. **Not free
+  to defer like the rest of this list** — re-adding the column is a cheap migration, but a reading
+  nobody wrote down cannot be reconstructed, so every inspection filled before that day stays
+  un-chartable. **Trigger:** a concrete ask to show a vehicle's wear across visits — predictive
+  maintenance, or arguing a tyre claim.
 - **`lock_version` (optimistic locking on Job)** — guards against silent lost-updates when two staff
   edit the same job's free-text at once. Deferred: audit trail covers stage; concurrent free-text
   edits are rare in a small trusted team. Add the column + a "stale, reload" handler if it bites.

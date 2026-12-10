@@ -2,7 +2,7 @@
 type: plan
 module: M1
 created: 2026-07-04
-updated: 2026-12-03 (Session 51 — out-of-plan block: parts catalog + CRUD, job parts, the activity log, Part.created_by) · prior: 2026-11-28 (S6B.4 moved to the backlog pending a design pass; id struck, not reused) · prior: 2026-11-28 (Session 49 — Sprint 6 reframed: the Board shipped the summary forms of S6.1a/S6.2b as panels, S6.1 struck as pre-split; new Sprint 6B gives the Intakes record surface a home, first two tasks ticked) · prior: 2026-11-26 (Session 48 — S5A.10 ticked partial: the repair/job page built as five layer-split commits; out-of-plan block added for multi-tech crews, the no-bang convention, and the law-9 narrowing) · prior: 2026-11-19 (Sessions 46–47 — annotations only, nothing ticked: intake show revamp progresses S5A.10; complaint moved to Intake (`7415af7`) footnoted on S5.5, reversing the 2026-08-19 jobsheet-header placement; edit-intake page (`17499525`) + destroy cascade (`acc1452`) recorded as out-of-plan intake work) · prior: 2026-11-11 (Session 45 — S5.5f ticked done: the sidebar vehicles register shipped, `5933ecc`; pagination fork ruled — keep kaminari) · prior: 2026-11-11 (Session 44 — S5.5f ticked partial: customer-side vehicle CRUD built, the sidebar register outstanding; S5.7 partly delivered by the vehicle page; prior: 2026-09-21 (Session 42 — S5A.1/.3/.3a annotated against the unmerged `#12`; S5A.13 dropped, marketing leaves the app; nothing ticked, `#12` is not merged; prior: 2026-09-01 (Session 40 — S5A.9 re-cut against UI rules 8–23; prior: 2026-08-27 (Session 38 — S5A.3a added; S5A.9 first cut built and TBD; S6.1a partly pulled forward; prior: 2026-08-25 Session 36 — Sprint 5A added: the UI phase, ordered by fan-in, per-task detail in [[UI rollout]]; S5.5 narrowed to the two new intake screens; sequence-by-fan-in added to §Conventions)))
+updated: 2026-12-11 (Session 52 — S5.1e + S5.6 ticked: the jobsheet pair rebuilt as inspections/inspection_lines and the fill screen shipped; S5.1a-d footnoted as a superseded build, ADR-019) · prior: 2026-12-03 (Session 51 — out-of-plan block: parts catalog + CRUD, job parts, the activity log, Part.created_by) · prior: 2026-11-28 (S6B.4 moved to the backlog pending a design pass; id struck, not reused) · prior: 2026-11-28 (Session 49 — Sprint 6 reframed: the Board shipped the summary forms of S6.1a/S6.2b as panels, S6.1 struck as pre-split; new Sprint 6B gives the Intakes record surface a home, first two tasks ticked) · prior: 2026-11-26 (Session 48 — S5A.10 ticked partial: the repair/job page built as five layer-split commits; out-of-plan block added for multi-tech crews, the no-bang convention, and the law-9 narrowing) · prior: 2026-11-19 (Sessions 46–47 — annotations only, nothing ticked: intake show revamp progresses S5A.10; complaint moved to Intake (`7415af7`) footnoted on S5.5, reversing the 2026-08-19 jobsheet-header placement; edit-intake page (`17499525`) + destroy cascade (`acc1452`) recorded as out-of-plan intake work) · prior: 2026-11-11 (Session 45 — S5.5f ticked done: the sidebar vehicles register shipped, `5933ecc`; pagination fork ruled — keep kaminari) · prior: 2026-11-11 (Session 44 — S5.5f ticked partial: customer-side vehicle CRUD built, the sidebar register outstanding; S5.7 partly delivered by the vehicle page; prior: 2026-09-21 (Session 42 — S5A.1/.3/.3a annotated against the unmerged `#12`; S5A.13 dropped, marketing leaves the app; nothing ticked, `#12` is not merged; prior: 2026-09-01 (Session 40 — S5A.9 re-cut against UI rules 8–23; prior: 2026-08-27 (Session 38 — S5A.3a added; S5A.9 first cut built and TBD; S6.1a partly pulled forward; prior: 2026-08-25 Session 36 — Sprint 5A added: the UI phase, ordered by fan-in, per-task detail in [[UI rollout]]; S5.5 narrowed to the two new intake screens; sequence-by-fan-in added to §Conventions)))
 downstream sprints S5/S6/S7 re-pointed; prior: 2026-08-03 Sprint 4.5 inserted before Sprint 5 — Intake/Job aggregate morph, ADR-012; prior: 2026-07-28 Sprint 4 closed + archived → Sprints 0-4 archive; live file now Sprint 5 onward)
 ---
 # Module 1 — Sprint plan (execution)
@@ -292,6 +292,14 @@ top-of-file warning: the current app has no working intake-creation UI at all.
   **Storage designed 2026-08-19, [[ADR-015 Jobsheet answers are rows against a frozen question set]].**
   Split into the four-layer build, each its own commit, per house pattern:
 
+> [!warning] ⚠ 2026-12-11 (Session 52) — S5.1a/b rebuilt, and the fill screen shipped
+> [[ADR-019 Inspection lines carry their own question]] replaced the shape S5.1a–d built. The
+> `jobsheets`/`jobsheet_answers` pair is gone; `inspections` + `inspection_lines` took its place,
+> a line carries the question it asked, one scale (`ok`/`attention`/`na`) answers everything, and
+> a visit may carry several inspections. **The S5.1 ticks below describe a build that no longer
+> exists** — kept as the reasoning trail, not as a description of the code. What ships is recorded
+> in **S5.1e and S5.6** below and in [[Data model]] §The inspection.
+
 - [x] **S5.1a** *(2026-08-19, `6041a0b`)* Migration — `jobsheets` (`workshop_id, intake_id` unique,
       `inspection_type`, `item_keys` string array, `complaint` text — see the S5.5 footnote) +
       `jobsheet_answers` (`workshop_id, jobsheet_id, item_key` unique
@@ -319,6 +327,25 @@ top-of-file warning: the current app has no working intake-creation UI at all.
       `value_matches_answer_type` (numeric→measurement/else→choice) and `complete?` (required set)
       rules — write once the flagged content calls settle, or via a registry stub. **R11 orphan
       protection is NOT a unit test** — it's a deploy-time data-integrity check (see [[Risk ledger]]).
+- [x] **S5.1e** *(2026-12-11 — rebuild, `5e008be` removal · `70db061` schema+checklists+models ·
+      `c387661` check-in wiring · `6eeec03` dead model removed)* **Inspection replaces jobsheet.**
+      `inspections` (`workshop_id, intake_id, job_id?`, `inspection_type`, unique per
+      `(intake_id, inspection_type)`) + `inspection_lines` (12 columns: `position, section, label,
+      required` copied from the checklist at creation, then `value, note, inspected_by_id`), RLS +
+      composite FK per house pattern, one DB CHECK on the answer set. Checklists are
+      `app/inspections/car_routine.rb` + `lorry_routine.rb` — a title and a list, no registry
+      module, no `Question` class. `Inspection::TYPES` is one frozen hash. `CreateIntake` opens one
+      at check-in and writes all 39 lines in a single insert. → [[ADR-019 Inspection lines carry their own question]].
+      *(The four S5.1a–d ticks above describe the superseded August build.)*
+- [x] **S5.6** *(2026-12-11, `b13c615`)* **The fill screen** — the thing S5.1's backend waited four
+      months for. `/inspections/:id` with sections as **links** (the section is in the address, so a
+      refresh keeps your place and only those lines are fetched — a Stimulus tab controller was
+      built first and deleted), one form per line posting to `/inspection_lines/:id`, and a Turbo
+      response replacing exactly two things: the row written and the progress strip. No role gate —
+      `require_workshop` alone, because filling has no illegal move to refuse. An Inspections panel
+      on the intake page is the way in. **Still open:** a one-tap "everything's fine" (the product
+      call — 39 taps in a bay is how an inspection stops getting filled, one tap is how it becomes
+      a lie), and a rating cannot be un-answered (radios do not deselect).
 - [ ] **S5.5** ~~Intake flow: pick/create Customer → pick/create Vehicle → `CreateIntake` → complaint
       → jobsheet, one screen/flow.~~ **Rewritten 2026-08-25 (Session 36) into the UI build order —
       plan of record: [[Design system]].** The design session widened past the intake screen:

@@ -1,7 +1,7 @@
 ---
 type: concept
 module: M1
-updated: 2026-11-26 (complaint moved back onto intakes, `7415af7` — the jobsheets-header placement is superseded; prior: 2026-08-19 (Session 35 — S5.1 built (catalog/migration/models); at build re-snapshot dropped (item_keys/inspection_type attr_readonly) and complaint moved to the jobsheets header — both footnotes narrowing ADR-015; prior: Session 34 — jobsheet storage decided, ADR-015; entity map + freeze rule filled in; prior: jobsheet section rewritten for the fixed/product-defined model — ADR-014; storage structure deferred to design brief))
+updated: 2026-12-11 (Session 52 — §The jobsheet rewritten as §The inspection: lines carry their own question, one answer scale, several inspections per visit; ADR-019) · prior: 2026-11-26 (complaint moved back onto intakes, `7415af7` — the jobsheets-header placement is superseded; prior: 2026-08-19 (Session 35 — S5.1 built (catalog/migration/models); at build re-snapshot dropped (item_keys/inspection_type attr_readonly) and complaint moved to the jobsheets header — both footnotes narrowing ADR-015; prior: Session 34 — jobsheet storage decided, ADR-015; entity map + freeze rule filled in; prior: jobsheet section rewritten for the fixed/product-defined model — ADR-014; storage structure deferred to design brief))
 ---
 # Data model
 Customers, vehicles, jobs, and who's allowed to touch them.
@@ -32,7 +32,8 @@ live in [[ADR-004 Multi-tenant foundation]] and [[Architecture laws]]; this note
 
 > [!note] Storage decided — [[ADR-015 Jobsheet answers are rows against a frozen question set]] (2026-08-19)
 > The structure this warning left open is now settled: templates in code, a thin `Jobsheet`
-> header, field-level `JobsheetAnswer` rows. §The jobsheet below reflects the decided shape.
+> header, field-level `JobsheetAnswer` rows. *(⚠ 2026-12-11 — that shape is itself superseded; the
+> section is now §The inspection, see its own warning.)*
 
 ## Entities (v1)
 ```
@@ -44,7 +45,7 @@ Workshop ─*─ Customer (person | company; name, phone, email)
 Workshop ─*─ Vehicle ── belongs_to Customer (required)
 Vehicle  ─*─ Intake  ── triple-stamped: workshop_id + vehicle_id + customer_id; has_secure_token
 Intake   ─*─ Job     ── belongs_to :intake only; reaches vehicle/customer through it
-Intake   ─1─ Jobsheet ─*─ JobsheetAnswer     (ADR-015 — see §The jobsheet below)
+Intake   ─*─ Inspection ─*─ InspectionLine   (ADR-019 — see §The inspection below)
               fields are product-defined (code catalog), not owner-CRUD; keys on intake_id
 
 Intake   ─*─ IntakeStatusTransition             (open→delivered / open→cancelled; NOT ack'able)
@@ -81,9 +82,10 @@ list above was also dropped, removed by ADR-006 long before.)*
   intake — see Resolved below). One car's visit; owns one or more Jobs ([[Intake]]).
 - **Job** — tenant-scoped, `belongs_to :intake` only; reaches vehicle/customer through it. One
   repair on a visit ([[Job]]). Per-repair, not per-visit — a visit can own several.
-- **Inspection jobsheet** — fixed, product-defined inspection form, one per Intake; `Jobsheet`
-  (thin header) + `JobsheetAnswer` (field-level rows), decided by
-  [[ADR-015 Jobsheet answers are rows against a frozen question set]] (below).
+- **Inspection** — a fixed, product-defined routine; several per Intake, unique per
+  `inspection_type`. `Inspection` (header + nullable `job_id`) + `InspectionLine` (one per question,
+  carrying the question it asked), decided by
+  [[ADR-019 Inspection lines carry their own question]] (below).
 - **Trackers** *(restructured 2026-07-16; crew re-restructured to Design B 2026-07-17)*:
   `JobTechnician` (present-tense membership, deleted on remove) + `JobTechnicianTransition`
   (self-contained joined/left history); `JobBlocker` (item, written once) +
@@ -92,79 +94,95 @@ list above was also dropped, removed by ADR-006 long before.)*
   [[ADR-005 Acknowledged handoffs in V1]]).
 - **Blocker** — the workshop's catalog of blocker types, each with `raised_by_role`/`cleared_by_role` (seed "Hold For Payment"); all state lives in `JobBlockerTransition` ([[Blocker]]).
 
-## The jobsheet — a fixed, product-defined inspection
-The jobsheet is no longer a per-workshop configurable form — [[ADR-014 Jobsheet is a fixed product-defined inspection]]
-reversed [[ADR-003 Digitized jobsheet in V1]]'s owner-CRUD core. **The fields are set by the
-product, versioned in code** — an owner never adds, edits, or removes one. One inspection is
-filled **per Intake** (the car's visit), unchanged from ADR-012.
+## The inspection — a fixed, product-defined routine
 
-**Storage, decided by [[ADR-015 Jobsheet answers are rows against a frozen question set]]:**
-three layers. **Templates** live as Ruby constants, one file per inspection type
-(`app/inspections/car_routine.rb`, seeded first; PDI/lorry variants added later as new files, no
-migration) — each item carries `key, section, position, label, answer_type, options, unit,
-required, retired`. **`Jobsheet`** is a thin header, 1:1 with Intake, holding `inspection_type`
-and a **frozen `item_keys` snapshot** taken at creation (re-snapshotted only until the first
-answer lands). *(⚠ 2026-08-19 — re-snapshot dropped at build. ADR-015 allows `item_keys` to be
-re-snapshotted while a sheet has zero answers, so `inspection_type` could be corrected before
-filling. Simplified: both `inspection_type` and `item_keys` are `attr_readonly` — write-once at
-creation, enforced by Rails (`ReadonlyAttributeError` under `load_defaults 8.0`). A sheet created
-with the wrong type is deleted and recreated. The frozen-question-set decision is unchanged; only
-the escape hatch is gone — it cost the design's one genuinely tricky rule for an edge case. The
-ADR is not edited; this is the dated footnote.)* ~~The header also carries the customer's `complaint`
-(free-form text — see the settled bullet below for why it lives here rather than on Intake).~~
-*(⚠ 2026-11-26: the complaint moved to **`intakes`** — `7415af7`. The jobsheet header carries only
-the fixed inspection.)*
-**`JobsheetAnswer`** is the field-level record — one row per answered item, unique
-on `(jobsheet_id, item_key)` — with two value columns rather than one per type: `choice` (string)
-for rating/boolean/enum items, `measurement` (decimal) for numeric ones (tread depth, tyre
-pressure, pad thickness), plus an explicit `not_applicable` boolean and `note`. The split between
-`choice` and `measurement` is drawn exactly where string comparison stops working — everything
-else genuinely reduces to "pick one of a fixed set."
+> [!warning] This section was rewritten 2026-12-11 — [[ADR-019 Inspection lines carry their own question]]
+> Everything below used to describe `Jobsheet` + `JobsheetAnswer` with a frozen `item_keys` array,
+> two value columns, and an `item_key` pointing at a code catalog. **None of that exists.** The
+> reasoning trail is preserved in [[ADR-015 Jobsheet answers are rows against a frozen question set]]
+> and its three 2026-12-11 footnotes; this section describes what ships.
 
-**Why two different read paths.** A blank form to fill is generated from the **live template**
-(non-retired items only). A **printed or historical** sheet is generated from the jobsheet's own
-frozen `item_keys`, not the live template — so a field added to the template after a sheet was
-filled never appears retroactively on that sheet's printout, and a field later retired still
-prints correctly on sheets that asked it. Answers are the source of truth for what a given visit
-actually asked; the template is only ever the source of truth for what a *new* visit asks.
+**A jobsheet is now the printed summary of a whole visit** — plate, owner, complaint, repairs and
+every inspection done. A reader over records that already exist, **not a table**. Deferred, not
+built; the name is reserved for it.
 
-**No door, no state machine.** Unlike Job/Intake, nothing about filling a jobsheet has an illegal
-move to veto — any staff member may write any field, concurrently (the SA checking exterior with
-the customer while a technician checks the engine bay is the normal case). Sections are catalog
-grouping and a UI hint, never a role gate. `inspected_by` (not `created_by`, a deliberate
-exception — see ADR-015) stamps each row with who actually recorded that finding. Completion is
-**derived**, never stored — every required, non-`not_applicable` key in `item_keys` has an answer
-— and only meaningful while the intake is `open`.
+**An inspection is one routine performed on one visit.** The questions are set by the product and
+versioned in code — an owner never adds, edits or removes one
+([[ADR-014 Jobsheet is a fixed product-defined inspection]], unchanged).
+
+```
+Intake ─*─ Inspection ─*─ InspectionLine
+         (unique per inspection_type)
+```
+
+`Intake has_many :inspections`, **unique on `(intake_id, inspection_type)`** — a car can carry its
+arrival routine and an ordered check side by side, but not the same routine twice. This widens
+[[ADR-012 Intake-Job two-level aggregate]]'s per-visit anchor from one to many; the anchor itself is
+unchanged.
+
+**`job_id` is nullable, and the distinction it draws is real.** Empty means a *condition record* —
+the arrival routine, which happened because the car showed up and which nobody ordered. Set means
+*ordered work*: a PUSPAKOM pre-check or a dealer's PDI, where somebody asked and will be billed.
+A validation requires the job to be on the same visit, which also makes a cross-tenant job
+impossible.
+
+**Checklists are code.** `CarRoutine` / `LorryRoutine` each supply a `title` and a list of lines.
+`Inspection::TYPES` is one frozen hash doing two jobs — the allowed names *and* the lookup — so a
+routine name can no longer pass validation and then fail to resolve. Adding PDI or PUSPAKOM is one
+file plus one hash entry, no migration. The two files are deliberate copies: they diverge as
+lorry-specific checks arrive, and one shared list would let a car edit change what a lorry is asked.
+
+**`InspectionLine` carries the question it asked.** All of them are written at creation, in one
+insert, unanswered — `position`, `section`, `label`, `required` copied from the checklist, then
+`value`, `note`, `inspected_by_id` for the answer. **Nothing reads a checklist again afterwards.**
+That is what lets a checklist be edited freely: an edit reaches only inspections created after it,
+dropping a question needs no retirement flag, and the `item_key`-points-at-code handshake that
+forced ADR-015's "keys are permanent" obligation simply does not exist.
+
+**One scale answers every question: `ok`, `attention`, `na`** — enforced by a database CHECK, which
+was impossible while the vocabulary lived in a Ruby file. A reading off a gauge (tread depth,
+pressure, voltage) goes in the **note**, which is why units sit in the label (`"Front-left tread
+depth (mm)"`). Every extra way to answer is another way for two technicians to record the same car
+differently. Not applicable is one of the answers rather than a flag beside them, so a skip sitting
+next to a value cannot be expressed.
+
+**Position is a line's identity** within its inspection — unique on `(inspection_id, position)`.
+Lines are never created or removed after birth, so it never shifts, and nothing else about a
+question is stable enough to key on.
+
+**No door, no state machine.** Unlike Job/Intake, nothing about filling has an illegal move to veto
+— any staff member may write any line, concurrently (an advisor checking the exterior with the
+customer while a technician is in the engine bay is the normal case). The controller is gated on
+`require_workshop` alone, with no role test. **A line is only ever updated**, never created or
+deleted from a screen. `inspected_by` (not `created_by`, a deliberate exception — see ADR-015)
+is stamped on every write and cleared when a line goes back to empty, so the name beside a finding
+is whoever stands behind it now.
+
+**Sections are display grouping.** A section's natural owner — an advisor does the exterior at
+drop-off, a technician does tyre wear later — is real, but it is affinity, not ownership: anyone
+must be able to pick up an inspection someone else started. Section progress **derives** from the
+lines, which is how that split works with nothing signed off. If a section's role ever becomes a
+*permission*, that reverses the no-door basis and needs its own decision.
+
+**Completion is derived, never stored** — a required line with no value is outstanding. No flag, no
+progress column.
 
 **What's settled:**
-- One filled inspection per Intake, keyed on `intake_id` — the per-visit anchor from
-  [[ADR-012 Intake-Job two-level aggregate]] stands unchanged.
-- The field *set* changes only by a product release, never by a workshop; catalog keys are
-  permanent (retire, never rename/delete — a meaning change is a new key).
+- The question *set* changes only by a product release, never by a workshop.
+- Catalog keys are no longer load-bearing — a line does not point at one. (ADR-015's standing
+  "retire, never rename" obligation is retired with the mechanism that needed it.)
 - S5.4 (owner field-admin UI) is dropped — there is nothing left to administer.
-- **The complaint is not an inspection item**, and ~~it is a jobsheet column~~ **it lives on the Intake.**
-  are they here" is free-form `complaint` **text on the Intake** ~~on the `jobsheets` header~~ — never an
-  `InspectionItem`, so the fixed catalog stays pure fixed-vocabulary. The jobsheet's answer *rows*
-  are the standardized staff inspection only. *(⚠ 2026-08-19 — complaint moved to the jobsheets
-  header at build. ADR-015 §Decision put it on **Intake** ("the complaint is not a jobsheet field")
-  to keep free text out of a fixed-answer form. That argument is honoured a different way here: the
-  complaint is a plain header column, never a catalog item — `ANSWER_TYPES` stays
-  `rating|boolean|enum|numeric` — so only *which table* holds the text changed, not the
-  free-text-vs-fixed-form separation. It sits with the sheet because the walk-around and the
-  complaint are one act at intake, and both freeze together when the intake goes terminal. The ADR
-  is not edited; this is the dated footnote. Also corrected in [[Intake]] §Associations.)*
-  *(⚠ **2026-11-26 — moved back to `intakes`.** `7415af7` + migration
-  `20261116161245_move_complaint_to_intakes`. The 2026-08-19 "moved to the jobsheets header at
-  build" footnote below describes a placement that no longer exists; ADR-015's original reading —
-  the complaint is per-visit Intake text, never a jobsheet field — is what ships. The jobsheet
-  carries only the fixed inspection.)*
+- **The complaint is not an inspection question.** It is free-form text on the **Intake**
+  (`7415af7`), as ADR-015 originally ruled. Only the fixed routine lives on the inspection.
+- **Numeric trending is given up.** ADR-015 called the measurement requirement "the tell" that drove
+  its storage choice; readings now live in free text and cannot be sorted or charted. Priced and
+  accepted — see ADR-019 §Consequences for the trigger to revisit.
 
-**The freeze rule, answered:** a filled sheet becomes **read-only once its Intake reaches a
-terminal state** (`delivered`/`cancelled`) — [[Architecture laws]] #8 (*a Done job is immutable*)
-applied to this aggregate. `ready?` was considered as the cutoff and rejected — a ready intake is
-still `open` and still legitimately editable before delivery. There is no template-drift-under-an-
-old-answer problem to defend against at freeze time either: `item_keys` already pins what a sheet
-asked, independent of whatever the live template looks like by the time it's frozen.
+**The freeze rule:** an inspection becomes read-only once its Intake reaches a terminal state
+(`delivered`/`cancelled`) — [[Architecture laws]] #8 (*a Done job is immutable*) at this aggregate.
+`ready?` was considered as the cutoff and rejected: a ready intake is still `open` and a technician
+may still correct a finding before the car leaves.
+
 
 ## A Job's two responsibility sides
 - **Internal** — which staff/role acts. Resolved by WorkshopEmployment role; all changes via a

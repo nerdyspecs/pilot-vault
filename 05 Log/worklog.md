@@ -1,11 +1,105 @@
 ---
 type: log
-updated: 2026-12-03 (Session 51 — parts catalog + CRUD, job parts, and the shared activity log built; ADR-017/018 footnoted, multi-UOM deferred) · prior: 2026-12-02 (Sessions 30–36 archived → [[Worklog (Sessions 30-36)]]; backfilled 46–47 reordered below 48–49 to restore newest-first) · prior: 2026-12-01 (Session 50 — parts, quotations, invoices: Knot quotes locally, SQL owns the legal invoice (design only, [[ADR-017 Parts, quotations and invoices]])) · prior: 2026-11-28 (Session 49 — the Intakes tab lands as the record surface; `connor/ui` reasoned out file by file and deleted, its two surviving test files declined with revisit triggers) · prior: 2026-11-26 (Session 48 — the job page built in five layer-split commits; multi-technician crews with a `lead` reverse the single-tech ruling and the removal rule; no-bang convention applied codebase-wide; law 9 narrowed for a read-shaping controller query) · prior: 2026-11-19 (Sessions 46–47 backfilled — the open visit becomes editable + destroy cascades (Session 47); intake show revamp, complaint moved to Intake, mileage, Repair→Job copy (Session 46)) · prior: 2026-11-11 (Session 45 — the Vehicles sidebar register ships (`5933ecc`); kaminari ruled in, `mobile_device?` dropped, search-queries review backlogged) · prior: 2026-11-11 (Session 44 — customer/vehicle CRUD built nested under customers; the sidebar register was NOT built, so S5.5f is partial; kaminari added without a recorded dependency ruling; suite red on a stale assertion; Claude-memory rules migrated into Conventions/Workflows; prior: 2026-10-11 (Session 43 — #11 re-cut on #12 as three commits composing on existing primitives; three new primitives named by concept not location; buttons ruled at three roles; silent-bad-auto-merge found in auth.html.slim; #13 pending rebase; prior: 2026-09-21 (Session 42 — the pipeline is ruled for Sass; the identity fork collapses to one frame; marketing leaves the app; a topbar is wanted but three sources disagree; prior: 2026-09-18 (Session 41 — Connor's UI PR re-sliced into four; design ownership and skills ruled; pipeline left open; prior: 2026-09-01 (Session 40 — Board re-cut against UI rules 8–23; two card-vs-book forks flagged; prior: 2026-08-31 (Session 39 — vault reorganized for builder navigation: renames, Home, two rule cards, Workflows; prior: Session 38 — one-board fork ruled; content rule; named the Board; screen-decision notes; deeper-layer hard rule; board first cut built, TBD)))))))
+updated: 2026-12-11 (Session 52 — the jobsheet backend rebuilt as inspections after four months with no UI, and its fill screen shipped; ADR-019; numeric trending given up with a trigger; ADR-015 footnoted three times) · prior: 2026-12-03 (Session 51 — parts catalog + CRUD, job parts, and the shared activity log built; ADR-017/018 footnoted, multi-UOM deferred) · prior: 2026-12-02 (Sessions 30–36 archived → [[Worklog (Sessions 30-36)]]; backfilled 46–47 reordered below 48–49 to restore newest-first) · prior: 2026-12-01 (Session 50 — parts, quotations, invoices: Knot quotes locally, SQL owns the legal invoice (design only, [[ADR-017 Parts, quotations and invoices]])) · prior: 2026-11-28 (Session 49 — the Intakes tab lands as the record surface; `connor/ui` reasoned out file by file and deleted, its two surviving test files declined with revisit triggers) · prior: 2026-11-26 (Session 48 — the job page built in five layer-split commits; multi-technician crews with a `lead` reverse the single-tech ruling and the removal rule; no-bang convention applied codebase-wide; law 9 narrowed for a read-shaping controller query) · prior: 2026-11-19 (Sessions 46–47 backfilled — the open visit becomes editable + destroy cascades (Session 47); intake show revamp, complaint moved to Intake, mileage, Repair→Job copy (Session 46)) · prior: 2026-11-11 (Session 45 — the Vehicles sidebar register ships (`5933ecc`); kaminari ruled in, `mobile_device?` dropped, search-queries review backlogged) · prior: 2026-11-11 (Session 44 — customer/vehicle CRUD built nested under customers; the sidebar register was NOT built, so S5.5f is partial; kaminari added without a recorded dependency ruling; suite red on a stale assertion; Claude-memory rules migrated into Conventions/Workflows; prior: 2026-10-11 (Session 43 — #11 re-cut on #12 as three commits composing on existing primitives; three new primitives named by concept not location; buttons ruled at three roles; silent-bad-auto-merge found in auth.html.slim; #13 pending rebase; prior: 2026-09-21 (Session 42 — the pipeline is ruled for Sass; the identity fork collapses to one frame; marketing leaves the app; a topbar is wanted but three sources disagree; prior: 2026-09-18 (Session 41 — Connor's UI PR re-sliced into four; design ownership and skills ruled; pipeline left open; prior: 2026-09-01 (Session 40 — Board re-cut against UI rules 8–23; two card-vs-book forks flagged; prior: 2026-08-31 (Session 39 — vault reorganized for builder navigation: renames, Home, two rule cards, Workflows; prior: Session 38 — one-board fork ruled; content rule; named the Board; screen-decision notes; deeper-layer hard rule; board first cut built, TBD)))))))
 ---
 # Worklog
 Running narrative of discussions, decisions, and progress. **Newest session on top.**
 Each session (~one work period) opens with a **summary**, then **topic entries** underneath.
 Settled decisions get formalized as ADRs in [[Decisions]]; this log is the story that links them.
+
+---
+
+## 2026-12-11 · Session 52 — the inspection rebuilt, and its fill screen shipped
+
+**Summary.** Picked up the jobsheet backend built in August — complete, tested, and with **zero UI**
+for four months, fenced out of every chip since. Building the first screen on top of it exposed the
+model as harder to hold than it needed to be, and the session turned into a rebuild:
+[[ADR-019 Inspection lines carry their own question]]. The headline numbers: the answer row went
+**18 columns → 12**, a checklist entry **8 keys → 3**, and the fill screen ended with **four lines
+of JavaScript**. Five app commits (`5e008be`, `70db061`, `c387661`, `6eeec03`, `b13c615`).
+
+**The rename was the small part.** `Jobsheet` → `Inspection`, `JobsheetAnswer` → `InspectionLine`,
+and *jobsheet* freed up to mean what the builder actually wanted it to mean: **the printed summary
+of a whole visit** — plate, owner, complaint, repairs, every inspection done. A reader over existing
+records, no table. Deferred to another session, but the name is now reserved for it rather than
+competing with the record. Four words that all meant "the form" — *type*, *template*, *catalog*,
+*question set* — retired down to the checklist files themselves.
+
+**`has_one` → `has_many`, and the two kinds of inspection.** A visit can carry its arrival routine
+*and* an ordered check. The distinction that fell out of the discussion is sharper than the level it
+attaches to: an **arrival routine is a condition record** (it happened because the car showed up,
+nobody ordered it, `job_id` empty), while **PUSPAKOM and PDI are ordered work** (someone asked,
+someone is billed, `job_id` set). PDI turned out to be a *sales* activity — a dealer preparing stock
+— not a pre-delivery check after a repair, which killed an earlier idea that it should gate
+delivery. Nothing gates delivery; `IntakeActions.deliver` is untouched.
+
+**The line carries its own question — reversing a rejection, with the reason it no longer binds.**
+ADR-015 rejected snapshotting label/section/unit onto an answer row, pricing it as "one column
+becomes five, duplicated across ~39 rows × every intake × every workshop, forever". That arithmetic
+assumed a row existed only once a question was answered. The builder's instinct — *"why can't I just
+`InspectionLine.create`"* — implies all 39 rows written at creation, and **the row then exists
+either way**, so the marginal cost is columns on a row already being written. What it buys: the
+`item_key`-points-at-code join was the only relationship in the system with no foreign key behind
+it, and it is gone, along with the standing "catalog keys are permanent" obligation ADR-015 had to
+invent to protect it. The deciding test applied here: *did the facts the rejection rested on
+change?* They had.
+
+**One scale, and a capability knowingly given up.** `ok` / `attention` / `na` for all 39 questions —
+the builder's call, and the argument is a product one: *"the more things we allow users to key in,
+the more permutations there are."* Four answer types, allowed-option lists, units and two value
+columns collapsed into one `value` string with a database CHECK behind it. Readings off a gauge go
+in the note, units moved into the label (`"Front-left tread depth (mm)"`). **The cost is real and
+was priced before it was taken**: ADR-015 called the measurement-trending requirement "the tell"
+that drove its entire storage choice, and it is now gone — a reading in free text cannot be sorted
+or charted. Flagged as the one irreversible decision of the day (a column can be re-added; readings
+nobody wrote down cannot), reaffirmed by the builder, and recorded in [[Deferred decisions]] with a
+trigger rather than silently dropped.
+
+**`question_key` removed after grepping it.** Used in exactly two places — the migration that
+created it and the index that used it — and nowhere in the application. Its only unique job was
+cross-visit identity, which nothing is built against. I had argued to keep it on one-way-door
+grounds and **withdrew that**: a line still carries its `label`, so a future key can be backfilled
+by matching label plus inspection type. Position became the line's identity instead, which holds
+because lines are never created or removed after birth.
+
+**The fill screen, and what got thrown away building it.** One form per line, saving on change —
+not a style choice: an advisor and a technician fill the same inspection at once, and a page-wide
+save would write back stale values for every field its author never touched. Turbo replaces exactly
+two things, the row written and the progress strip, so nobody loses their place. Sections started as
+**JavaScript tabs** and ended as **links** carrying the section in the address — a refresh keeps
+your place, only the open section's lines are fetched, and the markup stopped claiming to be a tab
+widget whose keyboard behaviour was never implemented (`aria-current` is simply true of a link to
+the page you are on). A per-section "outstanding" badge was built, then reduced to a plain line
+count — which deleted a partial, a Turbo target and two model methods, and removed a genuine
+confusion where a section with six optional questions blank could read `2`.
+
+**Sections have owners after all — and the conclusion survives anyway.** ADR-015 killed stored
+per-section state on the finding that *"no role owns a section"*. The builder described the
+opposite: an advisor does the exterior at drop-off, a technician does tyre wear later, by
+department. The ruling still stands, but on a different reason — **section progress derives from the
+lines**, so the split works with nothing signed off. Footnoted on ADR-015 rather than left to rot,
+with the line drawn: if a section's role ever becomes a *permission*, that reverses the no-door
+basis and needs its own decision.
+
+**A four-month-old build-versus-decision drift, found and closed.** ADR-015 called `not_applicable`
+"orthogonal" to the value columns; the August migration shipped a CHECK forbidding any value beside
+a skip. The build had been stricter than the decision since day one and nobody knew. Moot now — N/A
+is one of the three answers — but footnoted, because the lesson is that a CHECK constraint is a
+decision too.
+
+**Flagged, not acted on: user-CRUDable inspection types would reverse [[ADR-014 Jobsheet is a fixed product-defined inspection]].**
+Raised as an aside by the builder while settling routine naming. ADR-014 rejected owner-configurable
+forms for print control and template drift, and ADR-015 re-rejected the same idea when it resurfaced
+as a DB-driven hierarchy. Two reversals is a lot of recorded reasoning to overturn, so it was named
+as needing its own ADR rather than drifted into. **One design move was taken in its favour anyway:**
+`inspection_type` stays plain text rather than a foreign key, so checklists can move into the
+database later without touching either table.
+
+**Housekeeping.** The parked first-cut UI stash (`9130dc4`) was compared file by file against what
+replaced it, found fully superseded, and dropped. The dead `Jobsheet` model — a class for a table
+the migration had already removed — was deleted rather than left inert. Commits were resliced twice
+on the builder's call so the schema commit holds the final design rather than a trail of columns
+added and then removed.
 
 ---
 
