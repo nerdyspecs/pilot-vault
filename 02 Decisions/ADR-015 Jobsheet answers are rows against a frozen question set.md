@@ -217,3 +217,31 @@ jobsheet field), but the build had put the column on `jobsheets` (CreateIntake w
 CreateIntake/UpdateIntake plus the check-in / show / edit views now read it off the Intake; the
 jobsheet carries only the fixed inspection. The decision was always right — the code caught up. (The
 jobsheet's own freeze stays for the answers flow; its complaint-freeze test was removed with the column.)
+
+---
+**Footnote 2026-12-11 — storage and vocabulary superseded.**
+See [[ADR-019 Inspection lines carry their own question]]; the reasoning here stands. Building the
+fill screen found this shape harder to hold than it needed to be. A line now carries the question it asked, so the `item_key`-as-string
+handshake — and the standing "catalog keys are permanent" obligation this ADR made to protect it —
+no longer exists. The §Decision table, the two-value-column split, the frozen `item_keys` array, the
+printing-versus-filling asymmetry and the `retired` flag are all replaced. **What survives
+unchanged:** no door and no state machine (nothing about filling is refusable), completion derived
+and never stored, freeze on terminal rather than `ready?`, `inspected_by` over `created_by`, and
+the per-visit anchor. The snapshot this ADR priced and rejected was costed against rows that only
+existed once answered; with every line written at creation that arithmetic no longer holds — see
+ADR-019 §Why.
+
+**Footnote 2026-12-11 — the finding under §Why's per-section argument has changed.** This ADR
+recorded that "no role owns a section" and killed stored per-section state on that basis. The
+builder has since described the opposite: a service advisor does the exterior at drop-off while a
+technician does tyre wear later, by department. **The conclusion still stands** — nothing is signed
+off, because section progress derives from the lines — but it now rests on a different reason
+(derivation is enough), not on the absence of role affinity. A section's natural owner may become a
+display hint; if it ever becomes a *permission*, that reverses this ADR's no-door basis and needs
+its own decision.
+
+**Footnote 2026-12-11 — `not_applicable` was orthogonal here, exclusive in the build.** This ADR
+called it "orthogonal to `choice`/`measurement` (a numeric item can be N/A too)", but the August
+migration shipped a CHECK forbidding any value beside a skip. The build was stricter than the
+decision for four months. Moot under ADR-019: not applicable is one of the three answers, so a skip
+sitting next to a value cannot be expressed.
