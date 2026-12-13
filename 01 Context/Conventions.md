@@ -1,7 +1,7 @@
 ---
 type: context
 created: 2026-08-31
-updated: 2026-11-26 (§Method shape gains the no-bang rule, `644c82c`; the DRY card's "as bang methods" line footnoted to match; prior: 2026-11-11 (§Dependencies reconciled to the Gemfile — lucide-rails + kaminari added, kaminari ratified with a footnote; prior: 2026-11-07 (§CSS naming, §Skeleton-first, §Query style, §Build sequence added — migrated from Claude memory; prior: 2026-08-31 Session 39 — created; §Naming, §Comments and the convention rules moved here from [[Agent guide]], verbatim; DRY criteria stated from [[Architecture laws]] law 9 + ADR-013)))
+updated: 2026-12-13 (Code Sync — §No-bang "one standing exception" clarified: it holds within the swept door/guard layer; domain-state bangs outside it are rule-justified) · prior: 2026-11-26 (§Method shape gains the no-bang rule, `644c82c`; the DRY card's "as bang methods" line footnoted to match; prior: 2026-11-11 (§Dependencies reconciled to the Gemfile — lucide-rails + kaminari added, kaminari ratified with a footnote; prior: 2026-11-07 (§CSS naming, §Skeleton-first, §Query style, §Build sequence added — migrated from Claude memory; prior: 2026-08-31 Session 39 — created; §Naming, §Comments and the convention rules moved here from [[Agent guide]], verbatim; DRY criteria stated from [[Architecture laws]] law 9 + ADR-013)))
 ---
 # Conventions — the card
 
@@ -73,7 +73,12 @@ danger explicit on its own.
 - Dropped codebase-wide in `644c82c`: `JobActions` / `IntakeActions` command verbs and their
   private helpers, the `require_*` / `Permissions` guards, controller `before_action` symbols.
 - **Kept:** `Permissions.staff!` — a noun name, where the bang is the only signal it raises. The
-  one standing exception.
+  one kept bang *within the swept door/guard layer*.
+  *(⚠ 2026-12-13 — "one standing exception" read as codebase-wide, which it isn't: domain-state
+  methods outside that layer keep bangs the rule's own clauses justify — `Workshop#switch!` (has the
+  non-bang twin `switch`), `Invitation#accept!`/`decline!`/`release!` (carry a non-obvious RLS
+  `SET LOCAL`), plus `Acknowledgeable#acknowledge!`. `WorkshopStaffRole#end!` is forced — `end` is a
+  reserved word. The sweep's scope — door verbs, guards, controller before_actions — is unchanged.)*
 - **Untouched:** ActiveRecord's own bangs (`create!`, `update!`, `destroy!`) — those have real
   non-bang twins, which is exactly the case the rule preserves.
 
