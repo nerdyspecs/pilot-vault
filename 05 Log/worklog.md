@@ -1,11 +1,76 @@
 ---
 type: log
-updated: 2026-12-11 (Session 52 — the jobsheet backend rebuilt as inspections after four months with no UI, and its fill screen shipped; ADR-019; numeric trending given up with a trigger; ADR-015 footnoted three times) · prior: 2026-12-03 (Session 51 — parts catalog + CRUD, job parts, and the shared activity log built; ADR-017/018 footnoted, multi-UOM deferred) · prior: 2026-12-02 (Sessions 30–36 archived → [[Worklog (Sessions 30-36)]]; backfilled 46–47 reordered below 48–49 to restore newest-first) · prior: 2026-12-01 (Session 50 — parts, quotations, invoices: Knot quotes locally, SQL owns the legal invoice (design only, [[ADR-017 Parts, quotations and invoices]])) · prior: 2026-11-28 (Session 49 — the Intakes tab lands as the record surface; `connor/ui` reasoned out file by file and deleted, its two surviving test files declined with revisit triggers) · prior: 2026-11-26 (Session 48 — the job page built in five layer-split commits; multi-technician crews with a `lead` reverse the single-tech ruling and the removal rule; no-bang convention applied codebase-wide; law 9 narrowed for a read-shaping controller query) · prior: 2026-11-19 (Sessions 46–47 backfilled — the open visit becomes editable + destroy cascades (Session 47); intake show revamp, complaint moved to Intake, mileage, Repair→Job copy (Session 46)) · prior: 2026-11-11 (Session 45 — the Vehicles sidebar register ships (`5933ecc`); kaminari ruled in, `mobile_device?` dropped, search-queries review backlogged) · prior: 2026-11-11 (Session 44 — customer/vehicle CRUD built nested under customers; the sidebar register was NOT built, so S5.5f is partial; kaminari added without a recorded dependency ruling; suite red on a stale assertion; Claude-memory rules migrated into Conventions/Workflows; prior: 2026-10-11 (Session 43 — #11 re-cut on #12 as three commits composing on existing primitives; three new primitives named by concept not location; buttons ruled at three roles; silent-bad-auto-merge found in auth.html.slim; #13 pending rebase; prior: 2026-09-21 (Session 42 — the pipeline is ruled for Sass; the identity fork collapses to one frame; marketing leaves the app; a topbar is wanted but three sources disagree; prior: 2026-09-18 (Session 41 — Connor's UI PR re-sliced into four; design ownership and skills ruled; pipeline left open; prior: 2026-09-01 (Session 40 — Board re-cut against UI rules 8–23; two card-vs-book forks flagged; prior: 2026-08-31 (Session 39 — vault reorganized for builder navigation: renames, Home, two rule cards, Workflows; prior: Session 38 — one-board fork ruled; content rule; named the Board; screen-decision notes; deeper-layer hard rule; board first cut built, TBD)))))))
+updated: 2026-12-15 (Vault Sync — filed the 2026-12-15 stewardship baseline entry: (done) items verified against the commits they name, entry stamped reconciled) · prior: 2026-12-11 (Session 52 — the jobsheet backend rebuilt as inspections after four months with no UI, and its fill screen shipped; ADR-019; numeric trending given up with a trigger; ADR-015 footnoted three times) · prior: 2026-12-03 (Session 51 — parts catalog + CRUD, job parts, and the shared activity log built; ADR-017/018 footnoted, multi-UOM deferred) · prior: 2026-12-02 (Sessions 30–36 archived → [[Worklog (Sessions 30-36)]]; backfilled 46–47 reordered below 48–49 to restore newest-first) · prior: 2026-12-01 (Session 50 — parts, quotations, invoices: Knot quotes locally, SQL owns the legal invoice (design only, [[ADR-017 Parts, quotations and invoices]])) · prior: 2026-11-28 (Session 49 — the Intakes tab lands as the record surface; `connor/ui` reasoned out file by file and deleted, its two surviving test files declined with revisit triggers) · prior: 2026-11-26 (Session 48 — the job page built in five layer-split commits; multi-technician crews with a `lead` reverse the single-tech ruling and the removal rule; no-bang convention applied codebase-wide; law 9 narrowed for a read-shaping controller query) · prior: 2026-11-19 (Sessions 46–47 backfilled — the open visit becomes editable + destroy cascades (Session 47); intake show revamp, complaint moved to Intake, mileage, Repair→Job copy (Session 46)) · prior: 2026-11-11 (Session 45 — the Vehicles sidebar register ships (`5933ecc`); kaminari ruled in, `mobile_device?` dropped, search-queries review backlogged) · prior: 2026-11-11 (Session 44 — customer/vehicle CRUD built nested under customers; the sidebar register was NOT built, so S5.5f is partial; kaminari added without a recorded dependency ruling; suite red on a stale assertion; Claude-memory rules migrated into Conventions/Workflows; prior: 2026-10-11 (Session 43 — #11 re-cut on #12 as three commits composing on existing primitives; three new primitives named by concept not location; buttons ruled at three roles; silent-bad-auto-merge found in auth.html.slim; #13 pending rebase; prior: 2026-09-21 (Session 42 — the pipeline is ruled for Sass; the identity fork collapses to one frame; marketing leaves the app; a topbar is wanted but three sources disagree; prior: 2026-09-18 (Session 41 — Connor's UI PR re-sliced into four; design ownership and skills ruled; pipeline left open; prior: 2026-09-01 (Session 40 — Board re-cut against UI rules 8–23; two card-vs-book forks flagged; prior: 2026-08-31 (Session 39 — vault reorganized for builder navigation: renames, Home, two rule cards, Workflows; prior: Session 38 — one-board fork ruled; content rule; named the Board; screen-decision notes; deeper-layer hard rule; board first cut built, TBD)))))))
 ---
 # Worklog
 Running narrative of discussions, decisions, and progress. **Newest session on top.**
 Each session (~one work period) opens with a **summary**, then **topic entries** underneath.
 Settled decisions get formalized as ADRs in [[Decisions]]; this log is the story that links them.
+
+---
+
+## 2026-12-15 · Vault & repo stewardship — baseline capture for the main session thread
+`state:` built · `commits:` app — *(none; this thread writes no app code)* · vault `0c1fcdb` `bc03024` `01e8e6e` `d502f0b` `5d0caa2` `fc9d27a` `2633326` · `touches:` [[Decisions]] · [[Deferred decisions]] · [[Sprint plan]] · reconciled 2026-12-15
+
+Baseline entry for the coordinating session — the thread that verifies carry-backs, keeps the vault
+true, and chips work out. Feature threads log their own work; what follows is only what this thread
+decided and found that no feature entry carries. **Bridge-read note:** [[worklog]] Session 52 already
+records the inspection rebuild and its fill screen, so this thread's 2026-12-07 reading of that
+surface ("backend complete, UI zero") is **history, not state**, and is deliberately not restated here.
+
+- **Rule —** an ADR's entry in [[Decisions]] lands in the **same commit as the ADR file**. The index
+  is the only place the full set is enumerated, so an ADR that exists as a file but is unlisted is
+  effectively invisible to anyone orienting from the vault's front door — which is how a settled
+  decision gets re-litigated.  → [[Decisions]] §Index hygiene (done, `2633326`)
+  **How we got here:**
+  - *Raised:* a routine "commit the vault if it looks clean" — taking "clean" to mean *read it*
+    rather than *`git status` is empty* — turned up ADR-017 missing from the index.
+  - *What turned it:* comparing the ADR files on disk against the ids the index enumerates. The gap
+    was **two**, not one: ADR-016 had been missing since 2026-11-19, through a commit this very
+    thread made on 2026-11-28 without noticing.
+  - *Pushback:* none on the rule. The argued point was scope — whether to fix only ADR-017, the
+    thing in hand. Rejected: the index being behind is the defect, and fixing half of it leaves the
+    same hole with a shorter name.
+  - *Held as decisive:* the index is a **reading path**, not a record. A record can be reconstructed
+    from the files; a reading path that omits an entry silently misinforms every future session.
+  - *Rests on now:* that orientation starts from [[Decisions]] rather than from `ls`. If the reading
+    path moves, this rule moves with it.
+
+- **Progress —** two stale branches reasoned out file-by-file and deleted, clearing an
+  unmerged-branch warning that had stood since August. `ui-docs` (tip `924accd`) — all five of its
+  unique files already replaced by deliberate decisions. `connor/ui` (tip `da672fa`) — nine of
+  eleven unique files superseded by **recorded rulings rather than drift** (the vendored stylesheets
+  lost the pipeline fork to Sass; `shell_controller` was renamed; its `jobs/index` premise was
+  abandoned; its nav test asserted a structure since removed). Supersession was established against
+  the rulings, not against staleness, so the deletions are reversals of nothing.
+
+- **Deferred —** `connor/ui`'s two surviving test files, declined **as a decision** rather than lost
+  as a side effect of the delete. Revisit when: the Board's loading changes shape, a real
+  performance complaint appears, the auth shells stop being in flux, or the builder reopens
+  coverage.  → [[Deferred decisions]] (done, `d502f0b`)
+  *The case:* they were the only content not superseded, and neither was a port — the account-page
+  assertions target markup re-cut away (six of eight selectors gone) and the query guard depends on
+  two helpers `main` lacks. What is given up is named in the entry rather than glossed: `main` holds
+  no query-count guard anywhere, while the Board is its heaviest loader and the per-car query its
+  controller deliberately avoids is protected by a comment and nothing else.
+
+- **Open —** carry-back push claims have been wrong **three times running** — Sessions 47, 49 and 51
+  each reported work as unpushed when `origin` already had it. Harmless individually; the pattern
+  matters because it is the one claim this thread cannot verify by reading the vault, and a
+  carry-back trusted on it would hand the builder a false "still local" state. No fix proposed —
+  recorded so the next occurrence reads as a pattern rather than a one-off.  → [[Open questions]]
+
+- **Open —** a stray git worktree (`distracted-grothendieck-c2bf90`, `9eb12ab`) is flagged by
+  `coherence-check`. Verified harmless — clean tree, and its commit is already in `main` — so it is
+  prunable, not stranded. Left in place: the builder has a split session working the repo, and the
+  warning is the cheaper state to leave than a surprise. Worth clearing once that session closes.
+
+- **Progress —** [[Sprint plan]] reframed so it describes the build again: Sprint 6 annotated where
+  the Board shipped the summary forms of its own tasks as panels, S6.1 struck as pre-split
+  vocabulary, and a new Sprint 6B gives the Intakes record surface the home it had been built
+  without. S6B.4 subsequently moved to the backlog — it came from discussion, not a ruling, and a
+  task id overstated it; the id was struck rather than reused, since sprint ids are cited from
+  commits and a renumber has rotted one here before.
 
 ---
 
