@@ -1,11 +1,79 @@
 ---
 type: log
-updated: 2026-12-15 (Vault Sync — filed the 2026-12-15 stewardship baseline entry: (done) items verified against the commits they name, entry stamped reconciled) · prior: 2026-12-11 (Session 52 — the jobsheet backend rebuilt as inspections after four months with no UI, and its fill screen shipped; ADR-019; numeric trending given up with a trigger; ADR-015 footnoted three times) · prior: 2026-12-03 (Session 51 — parts catalog + CRUD, job parts, and the shared activity log built; ADR-017/018 footnoted, multi-UOM deferred) · prior: 2026-12-02 (Sessions 30–36 archived → [[Worklog (Sessions 30-36)]]; backfilled 46–47 reordered below 48–49 to restore newest-first) · prior: 2026-12-01 (Session 50 — parts, quotations, invoices: Knot quotes locally, SQL owns the legal invoice (design only, [[ADR-017 Parts, quotations and invoices]])) · prior: 2026-11-28 (Session 49 — the Intakes tab lands as the record surface; `connor/ui` reasoned out file by file and deleted, its two surviving test files declined with revisit triggers) · prior: 2026-11-26 (Session 48 — the job page built in five layer-split commits; multi-technician crews with a `lead` reverse the single-tech ruling and the removal rule; no-bang convention applied codebase-wide; law 9 narrowed for a read-shaping controller query) · prior: 2026-11-19 (Sessions 46–47 backfilled — the open visit becomes editable + destroy cascades (Session 47); intake show revamp, complaint moved to Intake, mileage, Repair→Job copy (Session 46)) · prior: 2026-11-11 (Session 45 — the Vehicles sidebar register ships (`5933ecc`); kaminari ruled in, `mobile_device?` dropped, search-queries review backlogged) · prior: 2026-11-11 (Session 44 — customer/vehicle CRUD built nested under customers; the sidebar register was NOT built, so S5.5f is partial; kaminari added without a recorded dependency ruling; suite red on a stale assertion; Claude-memory rules migrated into Conventions/Workflows; prior: 2026-10-11 (Session 43 — #11 re-cut on #12 as three commits composing on existing primitives; three new primitives named by concept not location; buttons ruled at three roles; silent-bad-auto-merge found in auth.html.slim; #13 pending rebase; prior: 2026-09-21 (Session 42 — the pipeline is ruled for Sass; the identity fork collapses to one frame; marketing leaves the app; a topbar is wanted but three sources disagree; prior: 2026-09-18 (Session 41 — Connor's UI PR re-sliced into four; design ownership and skills ruled; pipeline left open; prior: 2026-09-01 (Session 40 — Board re-cut against UI rules 8–23; two card-vs-book forks flagged; prior: 2026-08-31 (Session 39 — vault reorganized for builder navigation: renames, Home, two rule cards, Workflows; prior: Session 38 — one-board fork ruled; content rule; named the Board; screen-decision notes; deeper-layer hard rule; board first cut built, TBD)))))))
+updated: 2026-12-15 (Vault Sync — filed + reconciled the 2026-12-15 "Sync workflow" entry (the sync-skills thread): Job::CATEGORIES open filed to [[Open questions]], [[Workflows]] pointed at the skills) · prior: 2026-12-15 (Vault Sync — filed the 2026-12-15 stewardship baseline entry: (done) items verified against the commits they name, entry stamped reconciled) · prior: 2026-12-11 (Session 52 — the jobsheet backend rebuilt as inspections after four months with no UI, and its fill screen shipped; ADR-019; numeric trending given up with a trigger; ADR-015 footnoted three times) · prior: 2026-12-03 (Session 51 — parts catalog + CRUD, job parts, and the shared activity log built; ADR-017/018 footnoted, multi-UOM deferred) · prior: 2026-12-02 (Sessions 30–36 archived → [[Worklog (Sessions 30-36)]]; backfilled 46–47 reordered below 48–49 to restore newest-first) · prior: 2026-12-01 (Session 50 — parts, quotations, invoices: Knot quotes locally, SQL owns the legal invoice (design only, [[ADR-017 Parts, quotations and invoices]])) · prior: 2026-11-28 (Session 49 — the Intakes tab lands as the record surface; `connor/ui` reasoned out file by file and deleted, its two surviving test files declined with revisit triggers) · prior: 2026-11-26 (Session 48 — the job page built in five layer-split commits; multi-technician crews with a `lead` reverse the single-tech ruling and the removal rule; no-bang convention applied codebase-wide; law 9 narrowed for a read-shaping controller query) · prior: 2026-11-19 (Sessions 46–47 backfilled — the open visit becomes editable + destroy cascades (Session 47); intake show revamp, complaint moved to Intake, mileage, Repair→Job copy (Session 46)) · prior: 2026-11-11 (Session 45 — the Vehicles sidebar register ships (`5933ecc`); kaminari ruled in, `mobile_device?` dropped, search-queries review backlogged) · prior: 2026-11-11 (Session 44 — customer/vehicle CRUD built nested under customers; the sidebar register was NOT built, so S5.5f is partial; kaminari added without a recorded dependency ruling; suite red on a stale assertion; Claude-memory rules migrated into Conventions/Workflows; prior: 2026-10-11 (Session 43 — #11 re-cut on #12 as three commits composing on existing primitives; three new primitives named by concept not location; buttons ruled at three roles; silent-bad-auto-merge found in auth.html.slim; #13 pending rebase; prior: 2026-09-21 (Session 42 — the pipeline is ruled for Sass; the identity fork collapses to one frame; marketing leaves the app; a topbar is wanted but three sources disagree; prior: 2026-09-18 (Session 41 — Connor's UI PR re-sliced into four; design ownership and skills ruled; pipeline left open; prior: 2026-09-01 (Session 40 — Board re-cut against UI rules 8–23; two card-vs-book forks flagged; prior: 2026-08-31 (Session 39 — vault reorganized for builder navigation: renames, Home, two rule cards, Workflows; prior: Session 38 — one-board fork ruled; content rule; named the Board; screen-decision notes; deeper-layer hard rule; board first cut built, TBD)))))))
 ---
 # Worklog
 Running narrative of discussions, decisions, and progress. **Newest session on top.**
 Each session (~one work period) opens with a **summary**, then **topic entries** underneath.
 Settled decisions get formalized as ADRs in [[Decisions]]; this log is the story that links them.
+
+---
+
+## 2026-12-15 · Sync workflow — the Checkpoint / Vault Sync / Code Sync skills shipped and exercised
+`state:` built · `commits:` app `25a2c95` · vault `15dbf42` `4b94dfc` `e057d9f` · `touches:` [[Workflows]] · [[Conventions]] · [[Decisions]] · reconciled 2026-12-15
+
+Steward thread, distinct from the main session's baseline below: this one built the
+documentation-maintenance skill set and ran two of the three against live state. Capture →
+reconcile → reality-check, as three skills: **Checkpoint** (capture the why into the worklog),
+**Vault Sync** (reconcile the vault with itself), **Code Sync** (verify the code is grounded on the
+reconciled vault).
+
+- **Decision —** Code Sync's scope is the **domain layer**, stated as a principle and rediscovered
+  each run — not models-only, not the whole tree. The schema, models, services/doors, routes, RLS
+  plumbing and domain POROs; views and leaf-controller presentation are out (they answer to the
+  design oracle, not the architecture ADRs).  → code-sync skill
+  **How we got here:**
+  - *Raised:* the completeness worry — a vault-driven harvest can't prove it checked everything, and
+    we nearly scoped Code Sync to "the model layer" to make it tractable.
+  - *What turned it:* the whole-codebase dry-run's one real finding lived in `app/services` /
+    `app/models`, while ~40 view files read contributed nothing — the value sits in the domain layer,
+    and that layer is a **closed, enumerable set** (a countable coverage denominator) where "the whole
+    codebase's intent" never is.
+  - *Pushback:* "models only" (too narrow — misses doors/services/constants, where the finding
+    actually was) against "whole tree" (not enumerable, can't claim completeness, views have their own
+    oracle). Builder pushed on why `app/inspections` was named specifically — conceded: an instance
+    leaking into a principle. Scope names **kinds** of code; enumeration finds today's files.
+  - *Held as decisive:* completeness is only a real claim over an enumerable set; the domain layer is
+    that set, UI is not.
+  - *Rests on now:* that the architecture's claims live in the domain layer, and that Step 1
+    rediscovers the files each run — a hardcoded path list is itself ungrounded drift.
+
+- **Reversal —** dropped "skip design-only ADRs" from Code Sync; **build-status is a claim to verify,
+  not a filter.** (design correction, pre-ship — no ADR to footnote)  → code-sync skill
+  **How we got here:**
+  - *Raised:* the skeleton said "skip design-only ADRs (nothing to ground)"; builder asked why skip.
+  - *What turned it:* Code Sync's very first finding — ADR-017/018 labelled "design only, nothing
+    built" but actually built — is exactly what a skip rule would have hidden. The skill would be
+    blind to its own best finding.
+  - *The old ruling rested on:* that a design-only ADR has no code to check. False — it carries a
+    verifiable negative ("nothing built"), and the label can itself be the stale thing. The
+    code→vault direction already catches a built surface tracing to a design-only ADR, so the skip
+    was redundant as well as dangerous.
+
+- **Rule —** Code Sync grades every ✓ — *grep* (complete list), *deterministic-read* (a local fact),
+  or *judgment-read* (does the logic embody the intent) — and never claims coverage it didn't earn;
+  behavioural invariants it can't prove by reading (RLS isolation, door-reachability, immutability)
+  are **delegated to the test suite / Brakeman / postgres-rls, named not faked.**  → code-sync skill
+
+- **Progress —** all three skills committed together (app `25a2c95`); code-sync authored this
+  session, checkpoint/vault-sync earlier. Code Sync dry-run **twice** against live state: a
+  schema-only pass caught the **ADR-017/018 index lines still reading "design only, nothing built"
+  after Session 51 built them** → fixed in the Decisions index (`15dbf42`); a whole-codebase pass
+  caught Conventions' no-bang "one standing exception" **overstating** (seven of our own bang methods
+  exist, most rule-justified) → scoped to the swept layer (`4b94dfc`). Both descriptive drift (code
+  wins → vault fixed). The Law-#9 owed debt (`stage_since` / `pending_handoffs` inline in
+  `jobs/show.html.slim`) was confirmed still exactly as recorded. Then ran Vault Sync, reconciling
+  the main session's baseline (`e057d9f`).
+
+- **Open —** `Job::CATEGORIES` (`maintenance` / `repair`, stored in `title` "until it earns a
+  column") was flagged by the whole-codebase Code Sync as a domain decision not clearly grounded in
+  the vault — unverified against the [[Job]] note, so possibly undocumented. Minor companion: whether
+  `acknowledge!` should be swept under the no-bang rule is a builder judgment left open.
+  → [[Open questions]]
+
+*Bridge-read note:* the main session's **Index-hygiene** rule (below) addresses ADRs *missing from
+the index*; this thread's `15dbf42` fixed *stale build-status in index lines that were present*.
+Related, not the same finding — recorded so Sync doesn't read them as a duplicate.
 
 ---
 

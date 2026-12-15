@@ -1,7 +1,7 @@
 ---
 type: open-questions
 module: M1
-updated: 2026-11-26 (single-vs-multiple assignees reversed — multi-technician crews with a `lead` flag shipped; prior: 2026-08-14 (R5 + blocker taxonomy re-pointed at the Intake/Job split — ADR-012))
+updated: 2026-12-15 (Code Sync via Vault Sync — added "job category storage": Job::CATEGORIES rides the `title` column, grounding unverified) · prior: 2026-11-26 (single-vs-multiple assignees reversed — multi-technician crews with a `lead` flag shipped; prior: 2026-08-14 (R5 + blocker taxonomy re-pointed at the Intake/Job split — ADR-012))
 ---
 # Module 1 — Open questions
 Feature-level questions to resolve during feature design. These are **not** architecture
@@ -44,6 +44,11 @@ decisions — they're details of how a feature behaves.
   ([[ADR-006 Ownership separate from Employment]]); crew joins via a fired invitation the
   invitee must accept ([[ADR-008 Crew joining requires acceptance]]). *(Stale text fixed
   2026-07-13 — it predated ADR-006 and was missed in both revision sweeps.)*
+
+- **Job category storage** — `Job::CATEGORIES` (`maintenance` / `repair`) is kept in the `title`
+  column "until it earns its own column". Flagged by Code Sync (2026-12-15) as a domain decision
+  with no clear grounding in the vault: is the job-kind concept documented anywhere, and should it
+  get its own column rather than riding `title`? Verify against [[Job]].
 
 Broader **product-design** gaps (ETA, aging jobs, partial-adoption, floor access, photos, etc.) —
 parked in [[Product gaps]] for a future review pass.

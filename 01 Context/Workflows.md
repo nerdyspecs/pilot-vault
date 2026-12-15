@@ -1,13 +1,21 @@
 ---
 type: context
 created: 2026-08-31
-updated: 2026-11-07 (§Session briefing added — migrated from Claude memory; prior: 2026-08-31 Session 39 — created; §UI's five-home table moved here from [[Screen decisions]]; §Solution written down from existing ADR practice; §Session close gathered from CLAUDE.md's tracking conventions + the worklog header)
+updated: 2026-12-15 (note added — the capture/reconcile procedures are now skill-encoded: Checkpoint, Vault Sync, Code Sync in `.claude/skills/`) · prior: 2026-11-07 (§Session briefing added — migrated from Claude memory; prior: 2026-08-31 Session 39 — created; §UI's five-home table moved here from [[Screen decisions]]; §Solution written down from existing ADR practice; §Session close gathered from CLAUDE.md's tracking conventions + the worklog header)
 ---
 # Workflows
 
 The three working procedures, plus the closing routine. Each is *trigger → what you read →
 where each output lands*. Nothing here is new practice — these write down what the vault
 already does, so a session follows a flow instead of reconstructing one.
+
+> [!note] 2026-12-15 — the capture-and-reconcile half is now skill-encoded
+> The procedures below are implemented as skills in `.claude/skills/`: **Checkpoint** captures a
+> milestone as a worklog entry (§Session close's entry), **Vault Sync** files the worklog into the
+> vault and runs the mechanical close (§Solution's ADR/footnote filing + §Session close's ticks,
+> coherence-check and commit), and a new **Code Sync** verifies the code is grounded on the vault
+> (no prose procedure here described it). This note is the conceptual description; the skills are the
+> executable version, and the capture→reconcile split is theirs. See [[worklog]] 2026-12-15 "Sync workflow".
 
 ## §UI — designing or building a screen
 
